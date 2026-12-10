@@ -51,6 +51,9 @@ async function Page({
 		<>
 			<ThreadBackLink
 				href={`/w/${workspacePublicId}/dashboard/mail/${identityPublicId}/${mailboxSlug}`}
+				threadId={threadId}
+				mailboxId={activeMailbox.id}
+				isTrash={activeMailbox.kind === "trash"}
 			/>
 			{activeThread?.messages.map((message, threadIndex) => {
 				return (

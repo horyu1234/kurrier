@@ -8,7 +8,14 @@ import { ActionIcon, Button, Menu, Modal } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import type { PublicConfig } from "@schema";
 import slugify from "@sindresorhus/slugify";
-import { Code, Download, EllipsisVertical, Forward, Reply } from "lucide-react";
+import {
+	Code,
+	Download,
+	EllipsisVertical,
+	Forward,
+	Reply,
+	ReplyAll,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import type React from "react";
@@ -52,7 +59,7 @@ export type MessageAttachmentWithUrl = MessageAttachmentEntity & {
 	signedUrl: string;
 };
 
-type ComposerMode = "reply" | "forward";
+type ComposerMode = "reply" | "replyAll" | "forward";
 
 function getScrollParent(el: HTMLElement): HTMLElement {
 	let parent: HTMLElement | null = el.parentElement;
@@ -266,6 +273,11 @@ function EmailRenderer({
 		return identityMailboxes[0]?.identity.publicId;
 	}, [params.identityPublicId, identityMailboxes]);
 
+	// Reply all only makes sense when someone besides the sender got it.
+	const recipientCount =
+		(message.to?.value?.length ?? 0) + (message.cc?.value?.length ?? 0);
+	const canReplyAll = recipientCount > 1;
+
 	const openComposer = (mode: ComposerMode) => {
 		setShowEditorMode(mode);
 		setShowEditor(true);
@@ -433,6 +445,15 @@ function EmailRenderer({
 										{dict?.mailbox?.reply ?? "Reply"}
 									</Menu.Item>
 
+									{canReplyAll && (
+										<Menu.Item
+											leftSection={<ReplyAll size={14} />}
+											onClick={() => openComposer("replyAll")}
+										>
+											{dict?.mailbox?.replyAll ?? "Reply all"}
+										</Menu.Item>
+									)}
+
 									<Menu.Item
 										leftSection={<Forward size={14} />}
 										onClick={() => openComposer("forward")}
@@ -497,6 +518,17 @@ function EmailRenderer({
 						{dict?.mailbox?.reply ?? "Reply"}
 					</Button>
 
+					{canReplyAll && (
+						<Button
+							onClick={() => openComposer("replyAll")}
+							leftSection={<ReplyAll />}
+							variant="outline"
+							radius="xl"
+						>
+							{dict?.mailbox?.replyAll ?? "Reply all"}
+						</Button>
+					)}
+
 					<Button
 						onClick={() => openComposer("forward")}
 						rightSection={<Forward />}
@@ -519,8 +551,10 @@ function EmailRenderer({
 						identityMailboxes={identityMailboxes}
 						activeIdentityPublicId={activeIdentityPublicId}
 						message={message}
-						initialMode={showEditorMode}
+						initialMode={showEditorMode === "forward" ? "forward" : "reply"}
+						replyAll={showEditorMode === "replyAll"}
 						onClose={() => setShowEditor(false)}
+						onDiscard={() => setShowEditor(false)}
 					/>
 				</div>
 			)}
