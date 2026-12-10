@@ -28,15 +28,15 @@ const LOCALE_LABELS: Record<Locale, string> = {
 
 const locales = LOCALES;
 
-function useLocaleSwitch() {
+function useLocaleSwitch(localeOverride?: Locale) {
 	const params = useParams<{ locale?: string }>();
 	const pathname = usePathname();
 	const router = useRouter();
 	const [pending, startTransition] = useTransition();
 
-	const currentLocale: Locale = hasLocale(String(params?.locale))
-		? (params.locale as Locale)
-		: "en";
+	const currentLocale: Locale =
+		localeOverride ??
+		(hasLocale(String(params?.locale)) ? (params.locale as Locale) : "en");
 
 	function buildPath(next: Locale) {
 		const segments = pathname.split("/");
@@ -62,10 +62,11 @@ function useLocaleSwitch() {
 
 /**
  * Standalone trigger for contexts without an existing dropdown menu
- * (e.g. the login/signup pages).
+ * (e.g. the login/signup pages). Pass `locale` when the URL has no locale
+ * segment (e.g. `/`, where the locale comes from the cookie).
  */
-export function LanguageSwitcher() {
-	const { currentLocale, pending, onSelect } = useLocaleSwitch();
+export function LanguageSwitcher({ locale }: { locale?: Locale } = {}) {
+	const { currentLocale, pending, onSelect } = useLocaleSwitch(locale);
 
 	return (
 		<DropdownMenu>

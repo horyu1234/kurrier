@@ -5,20 +5,37 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import * as React from "react";
 import KurrierLogo from "@/components/common/kurrier-logo";
+import { LanguageSwitcher } from "@/components/common/language-switcher";
 import { getDictionary } from "@/lib/dictionaries";
+import { hasLocale, type Locale } from "@/lib/locale";
 
-export async function RootPage() {
-	const locale = DISTRIBUTION_CONFIG.defaultLocale;
+export async function RootPage({
+	locale: routeLocale,
+}: {
+	locale?: string;
+} = {}) {
 	// Read DISABLE_SIGNUP at request time, not when the page is prerendered.
 	await connection();
 	const { DISABLE_SIGNUP } = getPublicEnv();
 	const cookieStore = await cookies();
-	const dict = await getDictionary(cookieStore.get("locale")?.value ?? locale);
+	const cookieLocale = cookieStore.get("locale")?.value;
+	// `/[locale]` passes the route locale; `/` falls back to the cookie.
+	const locale: Locale =
+		routeLocale && hasLocale(routeLocale)
+			? routeLocale
+			: cookieLocale && hasLocale(cookieLocale)
+				? cookieLocale
+				: DISTRIBUTION_CONFIG.defaultLocale;
+	const dict = await getDictionary(locale);
 
 	return (
 		<div className="bg-muted flex min-h-svh items-center justify-center p-6">
 			<div className="w-full max-w-sm">
-				<div className="flex flex-col items-center rounded-xl border bg-background p-8 shadow-sm">
+				<div className="relative flex flex-col items-center rounded-xl border bg-background p-8 shadow-sm">
+					<div className="absolute top-3 right-3">
+						<LanguageSwitcher locale={locale} />
+					</div>
+
 					<div className="mb-6 flex items-center gap-3">
 						<KurrierLogo size={52} />
 						<span className="text-3xl font-semibold tracking-tight">
