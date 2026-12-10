@@ -329,8 +329,40 @@ export async function sendMail(
 		};
 	}
 
+	// A send-only address stores its sent mail in the Sent folder of the SMTP
+	// account's own (IMAP-synced) identity, so the copy is appended on the
+	// server too. Without that identity it falls back to its local mailboxes.
+	let mailboxIdentity = identity;
+	delete decodedForm.fromIdentityId;
+
+	if (identity.metaData?.sendOnly && identity.smtpAccountId) {
+		const smtpAccountId = identity.smtpAccountId;
+
+		const [accountIdentity] = await rls(async (tx) =>
+			tx
+				.select()
+				.from(identities)
+				.where(
+					and(
+						eq(identities.smtpAccountId, smtpAccountId),
+						eq(identities.kind, "email"),
+						sql`coalesce((${identities.metaData}->>'sendOnly')::boolean, false) = false`,
+					),
+				)
+				.limit(1),
+		);
+
+		if (accountIdentity) {
+			mailboxIdentity = accountIdentity;
+			decodedForm.fromIdentityId = identity.id;
+		}
+	}
+
 	const boxes = await rls(async (tx) =>
-		tx.select().from(mailboxes).where(eq(mailboxes.identityId, identity.id)),
+		tx
+			.select()
+			.from(mailboxes)
+			.where(eq(mailboxes.identityId, mailboxIdentity.id)),
 	);
 
 	const sentMailbox = boxes.find((box) => box.kind === "sent");
@@ -349,10 +381,10 @@ export async function sendMail(
 	decodedForm.identityId = identity.id;
 
 	decodedForm.appendToSent =
-		identity.metaData?.provider === "kurrier-mail" ||
-		(!!identity.smtpAccountId &&
-			!identity.providerId &&
-			!identity.metaData?.sendOnly);
+		mailboxIdentity.metaData?.provider === "kurrier-mail" ||
+		(!!mailboxIdentity.smtpAccountId &&
+			!mailboxIdentity.providerId &&
+			!mailboxIdentity.metaData?.sendOnly);
 
 	if (toArray(decodedForm.to as any).length === 0) {
 		return {

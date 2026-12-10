@@ -59,6 +59,47 @@ export type ComposerUpload = {
 	path?: string;
 };
 
+// When replying or forwarding from an SMTP account's mailbox, pick the
+// send-only address of that account the original message was sent to
+// (To, then Cc, then Delivered-To). The active identity is kept when it is
+// itself a recipient, and other accounts are never picked.
+function findRecipientIdentityPublicId(
+	message: MessageEntity | null,
+	identityMailboxes: FetchIdentityMailboxListResult,
+	activeIdentityPublicId: string | undefined,
+): string | undefined {
+	const active = identityMailboxes.find(
+		(item) => item.identity.publicId === activeIdentityPublicId,
+	)?.identity;
+
+	if (!message || !active?.smtpAccountId) return undefined;
+
+	const addresses = [message.to, message.cc]
+		.flatMap((field) => field?.value ?? [])
+		.map((entry) => entry.address);
+
+	addresses.push(message.deliveredTo);
+
+	const recipients = addresses
+		.map((address) => address?.trim().toLowerCase())
+		.filter((address): address is string => Boolean(address));
+
+	if (recipients.includes(active.value.toLowerCase())) return undefined;
+
+	for (const recipient of recipients) {
+		const match = identityMailboxes.find(
+			(item) =>
+				item.identity.metaData?.sendOnly &&
+				item.identity.smtpAccountId === active.smtpAccountId &&
+				item.identity.value.toLowerCase() === recipient,
+		);
+
+		if (match) return match.identity.publicId;
+	}
+
+	return undefined;
+}
+
 type MailComposerProps = {
 	message?: MessageEntity | null;
 	publicConfig: PublicConfig;
@@ -111,7 +152,15 @@ export default function MailComposer({
 	const [text, setText] = useState("");
 
 	const [identityPublicId, setIdentityPublicId] = useState(
-		activeIdentityPublicId ?? identityMailboxes[0]?.identity.publicId ?? "",
+		() =>
+			findRecipientIdentityPublicId(
+				message,
+				identityMailboxes,
+				activeIdentityPublicId,
+			) ??
+			activeIdentityPublicId ??
+			identityMailboxes[0]?.identity.publicId ??
+			"",
 	);
 
 	const [signatures, setSignatures] = useState<EmailSignatureResult[]>([]);

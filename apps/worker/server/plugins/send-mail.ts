@@ -211,6 +211,34 @@ export default defineNitroPlugin(async (nitroApp) => {
 				throw new Error("Mailbox or identity not found");
 			}
 
+			// A send-only address of the same SMTP account sends through this
+			// mailbox's account and keeps its own From address.
+			let fromAddress = mailbox.identity.value;
+
+			if (decodedForm.fromIdentityId) {
+				const smtpAccountId = mailbox.identity.smtpAccountId;
+
+				const [sender] = smtpAccountId
+					? await tx
+							.select()
+							.from(identities)
+							.where(
+								and(
+									eq(identities.id, String(decodedForm.fromIdentityId)),
+									eq(identities.workspaceId, mailbox.identity.workspaceId),
+									eq(identities.smtpAccountId, smtpAccountId),
+								),
+							)
+							.limit(1)
+					: [];
+
+				if (!sender?.metaData?.sendOnly) {
+					throw new Error("Sender identity not allowed for this mailbox");
+				}
+
+				fromAddress = sender.value;
+			}
+
 			const sendWithConnectedProvider = async (input: MailSendInput) => {
 				const providerType = mailbox.provider?.type ?? "smtp";
 				let credentials: Record<string, unknown>;
@@ -380,7 +408,7 @@ export default defineNitroPlugin(async (nitroApp) => {
 				references,
 				hasAttachments: attachmentBlobs.length > 0,
 				to: toAddressObj(data.to || []),
-				from: mailbox.identity.value,
+				from: fromAddress,
 				cc: toAddressObj(data?.cc || []),
 				bcc: toAddressObj(data.bcc || []),
 				snippet: generateSnippet(text || html || ""),
@@ -397,7 +425,7 @@ export default defineNitroPlugin(async (nitroApp) => {
 			const input: MailSendInput = {
 				to: data.to,
 				opts: {
-					from: mailbox.identity.value,
+					from: fromAddress,
 					cc: data.cc ?? [],
 					bcc: data.bcc ?? [],
 					subject: String(newMessageBody.subject),
@@ -450,7 +478,7 @@ export default defineNitroPlugin(async (nitroApp) => {
 				const emlBuffer = await buildEmlBuffer({
 					// messageId: String(mailerResponse.MessageId) || `msg-${Date.now()}`,
 					messageId,
-					from: mailbox.identity.value,
+					from: fromAddress,
 					to: data.to || [],
 					cc: data.cc || [],
 					bcc: data.bcc || [],
