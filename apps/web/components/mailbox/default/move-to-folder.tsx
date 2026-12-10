@@ -39,7 +39,7 @@ function MoveToFolder({
 			entry?.identity?.value ?? dict?.mailbox?.folders ?? "Folders",
 	});
 
-	const { state } = useDynamicContext<{
+	const { state, setState } = useDynamicContext<{
 		selectedThreadIds: Set<string>;
 		activeMailbox?: MailboxEntity | null;
 		identityPublicId: string;
@@ -59,6 +59,18 @@ function MoveToFolder({
 		close();
 		setDestId(null);
 	};
+
+	// Stable, and a no-op once done: ReusableFormButton calls onSuccess from
+	// an effect that re-runs whenever the callback changes.
+	const onMoved = React.useCallback(() => {
+		close();
+		setDestId(null);
+		setState((prev) =>
+			prev?.selectedThreadIds?.size
+				? { ...prev, selectedThreadIds: new Set<string>() }
+				: prev,
+		);
+	}, [close, setState]);
 
 	return (
 		<>
@@ -89,7 +101,7 @@ function MoveToFolder({
 							buttonProps={{
 								disabled: !canMove,
 							}}
-							onSuccess={onClose}
+							onSuccess={onMoved}
 							notify={{
 								kind: "toast",
 								successMessage:

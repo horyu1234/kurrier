@@ -123,12 +123,24 @@ export const fetchMailbox = cache(
 
 		if (!activeMailbox) throw new Error("Mailbox not found");
 
-		const [messagesCountRow, sync] = await Promise.all([
+		// Count the threads the list shows (not messages, and not snoozed
+		// threads), so pagination has no empty trailing pages.
+		const now = new Date();
+
+		const [threadsCountRow, sync] = await Promise.all([
 			rls((tx) =>
 				tx
 					.select({ count: count() })
-					.from(messages)
-					.where(eq(messages.mailboxId, activeMailbox.id)),
+					.from(mailboxThreads)
+					.where(
+						and(
+							eq(mailboxThreads.mailboxId, activeMailbox.id),
+							or(
+								isNull(mailboxThreads.snoozedUntil),
+								lte(mailboxThreads.snoozedUntil, now),
+							),
+						),
+					),
 			).then((rows) => rows[0]),
 
 			rls((tx) =>
@@ -144,7 +156,7 @@ export const fetchMailbox = cache(
 			activeMailbox,
 			mailboxList,
 			identity,
-			count: Number(messagesCountRow?.count ?? 0),
+			count: Number(threadsCountRow?.count ?? 0),
 			mailboxSync: sync,
 		};
 	},

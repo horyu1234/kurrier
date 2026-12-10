@@ -6,7 +6,7 @@ import type { PublicConfig } from "@schema";
 import { clsx } from "clsx";
 import { Mail, MailOpen, RotateCw, Trash2 } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ReusableFormButton } from "@/components/common/reusable-form-button";
 import ComposeMail from "@/components/mailbox/default/compose-mail";
@@ -62,9 +62,32 @@ function MailListHeader({
 	const hasSelected = selectedThreadIds.length > 0;
 	const isTrash = activeMailbox.kind === "trash";
 
+	const selectedOnPage = mailboxThreads.filter((thread) =>
+		state?.selectedThreadIds?.has(thread.threadId),
+	).length;
+
 	const isChecked =
-		selectedThreadIds.length === mailboxThreads.length &&
-		mailboxThreads.length > 0;
+		selectedOnPage === mailboxThreads.length && mailboxThreads.length > 0;
+
+	const isIndeterminate = selectedOnPage > 0 && !isChecked;
+
+	const selectAllRef = useRef<HTMLInputElement>(null);
+
+	useEffect(() => {
+		if (selectAllRef.current) {
+			selectAllRef.current.indeterminate = isIndeterminate;
+		}
+	}, [isIndeterminate]);
+
+	// Stable, and a no-op once cleared: ReusableFormButton calls onSuccess
+	// from an effect that re-runs whenever the callback changes.
+	const clearSelection = useCallback(() => {
+		setState((prev) =>
+			prev?.selectedThreadIds?.size
+				? { ...prev, selectedThreadIds: new Set<string>() }
+				: prev,
+		);
+	}, [setState]);
 
 	const hasUnread = mailboxThreads.some(
 		(thread) =>
@@ -113,7 +136,9 @@ function MailListHeader({
 			<div className="sticky top-0 z-10 flex min-w-0 items-center rounded-t-2xl bg-background/95 px-3 py-2 backdrop-blur">
 				{!isOnSnoozedPage && (
 					<input
+						ref={selectAllRef}
 						type="checkbox"
+						disabled={mailboxThreads.length === 0}
 						onChange={(event) => {
 							const newSet = new Set(state?.selectedThreadIds ?? []);
 
@@ -166,6 +191,7 @@ function MailListHeader({
 
 						<ReusableFormButton
 							action={isTrash ? permanentlyDeleteThreads : trashThreads}
+							onSuccess={clearSelection}
 							actionIcon
 							actionIconProps={{
 								variant: "subtle",
@@ -197,6 +223,7 @@ function MailListHeader({
 
 						<ReusableFormButton
 							action={setReadStatus}
+							onSuccess={clearSelection}
 							actionIcon
 							actionIconProps={{
 								variant: "subtle",

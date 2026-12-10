@@ -121,7 +121,7 @@ export function ReusableFormButton({
 					type="submit"
 					loading={isPending}
 					{...buttonProps}
-					disabled={isPending}
+					disabled={isPending || buttonProps.disabled}
 					aria-busy={isPending}
 				>
 					{label ?? dict?.common?.submit ?? "Submit"}

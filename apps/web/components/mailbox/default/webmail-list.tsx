@@ -58,24 +58,26 @@ export default function WebmailList({
 					identityPublicId,
 				}}
 			>
-				{mailboxThreads.length === 0 ? (
-					<div className="p-4 text-center text-base text-muted-foreground">
-						{emptyBefore}
-						<span className={"lowercase"}>
-							{getMailboxTitle(activeMailbox, dict?.mailbox)}
-						</span>
-						{emptyAfter}
-					</div>
-				) : (
-					<div className="min-w-0 overflow-hidden rounded-xl border bg-background/50">
-						<MailListHeader
-							mailboxThreads={mailboxThreads}
-							mailboxSync={mailboxSync ?? undefined}
-							publicConfig={publicConfig}
-							identityMailboxes={identityMailboxes}
-							activeMailbox={activeMailbox}
-						/>
+				{/* The header stays when the mailbox is empty, so it can still be
+				    synced. */}
+				<div className="min-w-0 overflow-hidden rounded-xl border bg-background/50">
+					<MailListHeader
+						mailboxThreads={mailboxThreads}
+						mailboxSync={mailboxSync ?? undefined}
+						publicConfig={publicConfig}
+						identityMailboxes={identityMailboxes}
+						activeMailbox={activeMailbox}
+					/>
 
+					{mailboxThreads.length === 0 ? (
+						<div className="border-t px-4 py-10 text-center text-sm text-muted-foreground">
+							{emptyBefore}
+							<span className={"lowercase"}>
+								{getMailboxTitle(activeMailbox, dict?.mailbox)}
+							</span>
+							{emptyAfter}
+						</div>
+					) : (
 						<ul className="divide-y rounded-4xl">
 							{mailboxThreads.map((mailboxThreadItem) => (
 								<WebmailListItem
@@ -90,8 +92,8 @@ export default function WebmailList({
 								/>
 							))}
 						</ul>
-					</div>
-				)}
+					)}
+				</div>
 			</DynamicContextProvider>
 		</div>
 	);

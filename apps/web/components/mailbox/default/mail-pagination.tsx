@@ -2,6 +2,7 @@
 import React, { use, useEffect, useState } from "react";
 import { Pagination } from "@mantine/core";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { PAGE_SIZE } from "@common/mail-client";
 import { FetchMailboxResult } from "@/lib/actions/mailbox";
 
 function MailPagination({
@@ -40,12 +41,20 @@ function MailPagination({
 		setPage(number);
 	};
 
+	// Keep the current page reachable even when deletions left it past the
+	// end, so there is always a way back.
+	const totalPages = Math.max(Math.ceil(count / PAGE_SIZE), activePage);
+
+	if (totalPages <= 1) {
+		return null;
+	}
+
 	return (
-		<div className={params?.threadId ? "hidden" : ""}>
+		<div className={params?.threadId ? "hidden" : "flex justify-center"}>
 			<Pagination
 				value={activePage}
 				onChange={updatePageNumber}
-				total={count > 0 ? count / 50 : 0}
+				total={totalPages}
 			/>
 		</div>
 	);

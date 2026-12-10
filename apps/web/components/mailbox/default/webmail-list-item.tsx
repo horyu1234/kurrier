@@ -149,8 +149,18 @@ export default function WebmailListItem({
 		? `/w/${workspacePublicId}/dashboard/mail/${identityPublicId}/${activeMailbox.slug}/threads/${mailboxThreadItem.threadId}`
 		: `/mail/${identityPublicId}/${activeMailbox.slug}/threads/${mailboxThreadItem.threadId}`;
 
+	// Show who the mail is from, or in outgoing mailboxes who it went to,
+	// instead of every participant (which also lists the user).
+	const isOutgoingMailbox = ["sent", "drafts", "outbox"].includes(
+		activeMailbox.kind,
+	);
+
 	function getAllNames(p: typeof mailboxThreadItem.participants) {
-		const lists = [p?.from ?? [], p?.to ?? [], p?.cc ?? [], p?.bcc ?? []];
+		const recipients = [p?.to ?? [], p?.cc ?? [], p?.bcc ?? []];
+		const preferred = isOutgoingMailbox ? recipients : [p?.from ?? []];
+		const lists = preferred.some((list) => list.length > 0)
+			? preferred
+			: [p?.from ?? [], ...recipients];
 
 		const seen = new Set<string>();
 		const merged: { n?: string | null; e: string }[] = [];
@@ -213,13 +223,16 @@ export default function WebmailListItem({
 					<input
 						type="checkbox"
 						onChange={(e) => {
-							const newSet = new Set(state?.selectedThreadIds);
-							if (e.target.checked) {
-								newSet.add(mailboxThreadItem.threadId);
-							} else {
-								newSet.delete(mailboxThreadItem.threadId);
-							}
-							setState({ selectedThreadIds: newSet });
+							const checked = e.target.checked;
+							setState((prev) => {
+								const newSet = new Set(prev?.selectedThreadIds);
+								if (checked) {
+									newSet.add(mailboxThreadItem.threadId);
+								} else {
+									newSet.delete(mailboxThreadItem.threadId);
+								}
+								return { ...prev, selectedThreadIds: newSet };
+							});
 						}}
 						checked={state?.selectedThreadIds?.has(mailboxThreadItem.threadId)}
 						aria-label={`${dict?.mailbox?.selectThreadPrefix ?? "Select thread "}${mailboxThreadItem.subject}`}
