@@ -39,6 +39,32 @@ function getRedirectLocale(request: NextRequest) {
 	);
 }
 
+/**
+ * A signed-in user can reach /{locale}/w/{wPublicId}/... without the
+ * workspaceId cookie (e.g. a mobile browser dropped it while the session
+ * cookie survived). Every workspace query then throws "No workspace selected",
+ * so send them to the route that sets the workspace cookies again first.
+ */
+function workspaceRestoreRedirect(request: NextRequest) {
+	if (request.method !== "GET") return null;
+	if (!request.cookies.has("session")) return null;
+	if (request.cookies.get("workspaceId")?.value) return null;
+
+	const match = request.nextUrl.pathname.match(/^\/[^/]+\/w\/([^/]+)(?:\/|$)/);
+	if (!match) return null;
+
+	const url = request.nextUrl.clone();
+	url.pathname = "/api/workspace/restore";
+	url.search = "";
+	url.searchParams.set("wPublicId", match[1]);
+	url.searchParams.set(
+		"next",
+		request.nextUrl.pathname + request.nextUrl.search,
+	);
+
+	return NextResponse.redirect(url);
+}
+
 export async function proxy(request: NextRequest) {
 	const pathname = request.nextUrl.pathname;
 
@@ -62,6 +88,9 @@ export async function proxy(request: NextRequest) {
 	);
 
 	if (pathnameHasLocale) {
+		const restore = workspaceRestoreRedirect(request);
+		if (restore) return restore;
+
 		return await updateSession(request);
 	}
 

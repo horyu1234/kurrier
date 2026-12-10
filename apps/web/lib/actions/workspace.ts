@@ -349,6 +349,10 @@ function sha256Hex(input: string) {
 	return createHash("sha256").update(input).digest("hex");
 }
 
+// Match the 30-day session cookie, so a browser restart that keeps the login
+// also keeps the workspace context.
+const WORKSPACE_CONTEXT_MAX_AGE = 60 * 60 * 24 * 30;
+
 export const switchWorkSpace = async (
 	workspacePublicId: string,
 	id: string,
@@ -360,7 +364,7 @@ export const switchWorkSpace = async (
 export const updateWorkSpaceContext = async (
 	workspacePublicId: string,
 	id: string,
-	user?: UserEntity,
+	user?: Pick<UserEntity, "id">,
 ) => {
 	const currentUser = user ?? (await isSignedIn());
 
@@ -399,6 +403,7 @@ export const updateWorkSpaceContext = async (
 		value: id,
 		httpOnly: true,
 		path: "/",
+		maxAge: WORKSPACE_CONTEXT_MAX_AGE,
 	});
 
 	cookieStore.set({
@@ -406,6 +411,7 @@ export const updateWorkSpaceContext = async (
 		value: workspacePublicId,
 		httpOnly: true,
 		path: "/",
+		maxAge: WORKSPACE_CONTEXT_MAX_AGE,
 	});
 
 	cookieStore.set({
@@ -413,6 +419,7 @@ export const updateWorkSpaceContext = async (
 		value: member.role,
 		httpOnly: true,
 		path: "/",
+		maxAge: WORKSPACE_CONTEXT_MAX_AGE,
 	});
 
 	cookieStore.set({

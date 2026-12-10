@@ -308,7 +308,7 @@ export async function createSessionForUser(userId: string) {
 	await setAuthToken(token);
 }
 
-export async function getWorkspaceRedirectUrl(user: typeof users.$inferSelect) {
+export async function getWorkspaceRedirectUrl(user: { id: string }) {
 	const [workspace] = await db
 		.select()
 		.from(workspaces)
