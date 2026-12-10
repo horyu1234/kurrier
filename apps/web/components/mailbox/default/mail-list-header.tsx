@@ -100,7 +100,9 @@ function MailListHeader({
 			);
 		} catch (error) {
 			toast.error(
-				error instanceof Error ? error.message : "Failed to empty Trash",
+				error instanceof Error
+					? error.message
+					: (dict?.mailbox?.failedToEmptyTrash ?? "Failed to empty Trash"),
 				{ position: "bottom-left" },
 			);
 		}

@@ -5,13 +5,16 @@ import { modals } from "@mantine/modals";
 import { Plus } from "lucide-react";
 
 import CustomEmailProviderConfigForm from "@/components/dashboard/providers/custom-email-provider-config-form";
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
 
 export default function AddCustomEmailProviderButton() {
+	const dict = useOptionalDictionary();
+
 	const openModal = () => {
 		modals.open({
 			title: (
 				<div className="font-semibold text-brand-foreground">
-					Add email provider
+					{dict?.platform?.addEmailProvider ?? "Add email provider"}
 				</div>
 			),
 			size: "lg",
@@ -33,7 +36,7 @@ export default function AddCustomEmailProviderButton() {
 			leftSection={<Plus className="size-4" />}
 			onClick={openModal}
 		>
-			Add email provider
+			{dict?.platform?.addEmailProvider ?? "Add email provider"}
 		</Button>
 	);
 }

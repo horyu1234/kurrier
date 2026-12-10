@@ -7,6 +7,7 @@ import { rlsClient } from "@/lib/actions/clients";
 import { listEmailSignatures } from "@/lib/actions/email-signatures";
 import { getDictionary, type Locale } from "@/lib/dictionaries";
 import EmailSignaturesManager from "@/components/mailbox/signatures/email-signatures-manager";
+import SignaturesFallback from "@/components/mailbox/signatures/signatures-fallback";
 
 type PageProps = {
 	params: Promise<{
@@ -19,30 +20,6 @@ type SignatureDictionary = {
 	signatures?: string;
 	signaturesDescription?: string;
 };
-
-function SignaturesFallback() {
-	return (
-		<SectionCard
-			title="Signatures"
-			description="Manage signatures for this identity."
-		>
-			<div className="animate-pulse space-y-5">
-				<div className="grid gap-4 rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
-					<div className="flex gap-3">
-						<div className="h-10 flex-1 rounded-md bg-neutral-100 dark:bg-neutral-800" />
-						<div className="h-10 w-20 rounded-md bg-neutral-100 dark:bg-neutral-800" />
-						<div className="h-10 flex-1 rounded-md bg-neutral-100 dark:bg-neutral-800" />
-						<div className="h-10 w-32 rounded-md bg-neutral-100 dark:bg-neutral-800" />
-					</div>
-
-					<div className="h-6 w-72 rounded-md bg-neutral-100 dark:bg-neutral-800" />
-				</div>
-
-				<div className="h-[500px] rounded-xl bg-neutral-100 dark:bg-neutral-800" />
-			</div>
-		</SectionCard>
-	);
-}
 
 async function SignaturesContent({ params }: PageProps) {
 	const resolvedParams = await params;

@@ -10,30 +10,39 @@ import {
 	type FetchProviderIdentitiesResultRow,
 } from "@/lib/actions/dashboard";
 import { cn } from "@/lib/utils";
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
 
 export default function MailtrapIdentityCard({
 	row,
 }: {
 	row: FetchProviderIdentitiesResultRow;
 }) {
+	const dict = useOptionalDictionary();
+	const [deleteConfirmBefore, deleteConfirmAfter = ""] = (
+		dict?.platform?.confirmDeleteName ??
+		"Are you sure you want to delete {name}?"
+	).split("{name}");
+
 	const identity = row.identity;
 
 	const confirmDelete = () =>
 		modals.openConfirmModal({
 			title: (
 				<div className="font-semibold text-brand-foreground">
-					Delete Mailtrap Identity
+					{dict?.platform?.mailtrapDeleteIdentity ?? "Delete Mailtrap Identity"}
 				</div>
 			),
 			centered: true,
 			children: (
 				<div className="text-sm">
-					Are you sure you want to delete <b>{identity.value}</b>?
+					{deleteConfirmBefore}
+					<b>{identity.value}</b>
+					{deleteConfirmAfter}
 				</div>
 			),
 			labels: {
-				confirm: "Delete",
-				cancel: "Cancel",
+				confirm: dict?.platform?.delete ?? "Delete",
+				cancel: dict?.platform?.cancel ?? "Cancel",
 			},
 			confirmProps: {
 				color: "red",
@@ -45,9 +54,16 @@ export default function MailtrapIdentityCard({
 				);
 
 				if (success) {
-					toast.success("Mailtrap identity deleted");
+					toast.success(
+						dict?.platform?.mailtrapIdentityDeleted ??
+							"Mailtrap identity deleted",
+					);
 				} else {
-					toast.error(error || "Failed to delete Mailtrap identity");
+					toast.error(
+						error ||
+							(dict?.platform?.mailtrapDeleteFailed ??
+								"Failed to delete Mailtrap identity"),
+					);
 				}
 			},
 		});
@@ -70,7 +86,8 @@ export default function MailtrapIdentityCard({
 					</div>
 
 					<div className="mt-2 text-xs text-muted-foreground">
-						Mailtrap inbound identity
+						{dict?.platform?.mailtrapInboundIdentity ??
+							"Mailtrap inbound identity"}
 					</div>
 				</div>
 

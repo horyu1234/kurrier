@@ -25,10 +25,10 @@ const COPY: Record<
 		back: "Voltar ao Kurrier",
 	},
 	ko: {
-		title: "Something went wrong",
-		body: "An unexpected error occurred. You can try again, or head back home.",
-		retry: "Try again",
-		back: "Back to Kurrier",
+		title: "문제가 발생했습니다",
+		body: "예상치 못한 오류가 발생했습니다. 다시 시도하거나 홈으로 돌아가세요.",
+		retry: "다시 시도",
+		back: "Kurrier로 돌아가기",
 	},
 	pl: {
 		title: "Coś poszło nie tak",

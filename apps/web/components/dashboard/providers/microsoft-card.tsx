@@ -11,12 +11,20 @@ import {
 	disconnectMicrosoftAccount,
 	type FetchMicrosoftAccountsResult,
 } from "@/lib/actions/dashboard";
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
+import { resolveDictMessage } from "@/lib/resolve-dict-message";
 
 export default function MicrosoftCard({
 	microsoftAccounts,
 }: {
 	microsoftAccounts: FetchMicrosoftAccountsResult;
 }) {
+	const dict = useOptionalDictionary();
+	const [disconnectConfirmBefore, disconnectConfirmAfter = ""] = (
+		dict?.platform?.msDisconnectConfirm ??
+		"Are you sure you want to disconnect {email}?"
+	).split("{email}");
+
 	const router = useRouter();
 
 	const [selectedAccount, setSelectedAccount] = useState<
@@ -33,16 +41,27 @@ export default function MicrosoftCard({
 			const result = await disconnectMicrosoftAccount(selectedAccount.id);
 
 			if (!result.success) {
-				toast.error(result.error || "Unable to disconnect Microsoft account.");
+				toast.error(
+					(result.error && resolveDictMessage(dict?.actions, result.error)) ||
+						(dict?.platform?.msDisconnectFailed ??
+							"Unable to disconnect Microsoft account."),
+				);
 				return;
 			}
 
-			toast.success(`${selectedAccount.email} has been disconnected.`);
+			toast.success(
+				(
+					dict?.platform?.msDisconnected ?? "{email} has been disconnected."
+				).replace("{email}", selectedAccount.email),
+			);
 
 			setSelectedAccount(null);
 			router.refresh();
 		} catch {
-			toast.error("Something went wrong. Please try again.");
+			toast.error(
+				dict?.platform?.somethingWentWrongTryAgain ??
+					"Something went wrong. Please try again.",
+			);
 		} finally {
 			setDisconnecting(false);
 		}
@@ -60,13 +79,13 @@ export default function MicrosoftCard({
 								</CardTitle>
 
 								<p className="mt-1 text-sm leading-5 text-muted-foreground">
-									Connect Microsoft 365 and Exchange Online accounts using
-									OAuth.
+									{dict?.platform?.msConnectDescription ??
+										"Connect Microsoft 365 and Exchange Online accounts using OAuth."}
 								</p>
 
 								<p className="mt-1 text-xs leading-5 text-muted-foreground/80">
-									Send and synchronize email securely using Microsoft IMAP and
-									SMTP.
+									{dict?.platform?.msSyncDescription ??
+										"Send and synchronize email securely using Microsoft IMAP and SMTP."}
 								</p>
 							</div>
 
@@ -79,7 +98,7 @@ export default function MicrosoftCard({
 									href="/api/oauth/microsoft"
 									leftSection={<Plus className="size-4" />}
 								>
-									Add Microsoft Account
+									{dict?.platform?.msAddAccount ?? "Add Microsoft Account"}
 								</Button>
 							</div>
 						</div>
@@ -90,11 +109,13 @@ export default function MicrosoftCard({
 							<div className="flex flex-col items-center gap-4 rounded-lg border border-dashed bg-muted/20 px-4 py-6 text-center">
 								<div>
 									<p className="text-sm font-medium text-foreground">
-										No Microsoft accounts connected
+										{dict?.platform?.msNoAccounts ??
+											"No Microsoft accounts connected"}
 									</p>
 
 									<p className="mt-1 text-xs leading-5 text-muted-foreground">
-										Connect Microsoft 365 to send and synchronize mail.
+										{dict?.platform?.msNoAccountsDescription ??
+											"Connect Microsoft 365 to send and synchronize mail."}
 									</p>
 								</div>
 
@@ -105,7 +126,7 @@ export default function MicrosoftCard({
 									href="/api/oauth/microsoft"
 									leftSection={<Plus className="size-4" />}
 								>
-									Add Microsoft Account
+									{dict?.platform?.msAddAccount ?? "Add Microsoft Account"}
 								</Button>
 							</div>
 						) : (
@@ -150,7 +171,10 @@ export default function MicrosoftCard({
 													<button
 														type="button"
 														className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
-														aria-label={`Options for ${account.email}`}
+														aria-label={(
+															dict?.platform?.accountOptions ??
+															"Options for {name}"
+														).replace("{name}", account.email)}
 													>
 														<MoreVertical className="size-4" />
 													</button>
@@ -162,7 +186,7 @@ export default function MicrosoftCard({
 														leftSection={<Unplug className="size-4" />}
 														onClick={() => setSelectedAccount(account)}
 													>
-														Disconnect
+														{dict?.platform?.disconnect ?? "Disconnect"}
 													</Menu.Item>
 												</Menu.Dropdown>
 											</Menu>
@@ -180,7 +204,9 @@ export default function MicrosoftCard({
 				onClose={() => {
 					if (!disconnecting) setSelectedAccount(null);
 				}}
-				title="Disconnect Microsoft Account"
+				title={
+					dict?.platform?.msDisconnectTitle ?? "Disconnect Microsoft Account"
+				}
 				centered
 				closeOnClickOutside={!disconnecting}
 				closeOnEscape={!disconnecting}
@@ -188,13 +214,14 @@ export default function MicrosoftCard({
 			>
 				<div className="space-y-5">
 					<div className="my-2">
-						Are you sure you want to disconnect{" "}
-						<strong>{selectedAccount?.email}</strong>?
+						{disconnectConfirmBefore}
+						<strong>{selectedAccount?.email}</strong>
+						{disconnectConfirmAfter}
 					</div>
 
 					<div className="my-2">
-						Kurrier will lose access to this Microsoft account. Your emails and
-						mailbox in Microsoft will not be deleted.
+						{dict?.platform?.msDisconnectWarning ??
+							"Kurrier will lose access to this Microsoft account. Your emails and mailbox in Microsoft will not be deleted."}
 					</div>
 
 					<div className="my-4 flex justify-end gap-2">
@@ -204,7 +231,7 @@ export default function MicrosoftCard({
 							disabled={disconnecting}
 							onClick={() => setSelectedAccount(null)}
 						>
-							Cancel
+							{dict?.platform?.cancel ?? "Cancel"}
 						</Button>
 
 						<Button
@@ -212,7 +239,7 @@ export default function MicrosoftCard({
 							loading={disconnecting}
 							onClick={handleDisconnect}
 						>
-							Disconnect
+							{dict?.platform?.disconnect ?? "Disconnect"}
 						</Button>
 					</div>
 				</div>

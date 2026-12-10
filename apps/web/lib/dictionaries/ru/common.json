@@ -22,5 +22,8 @@
 	"switchToLightMode": "Переключиться на светлую тему",
 	"switchToDarkMode": "Переключиться на тёмную тему",
 	"switchToThemePrefix": "Переключиться на тему «",
-	"switchToThemeSuffix": "»"
+	"switchToThemeSuffix": "»",
+	"toggle": "Toggle",
+	"submit": "Submit",
+	"errorPrefix": "Error:"
 }

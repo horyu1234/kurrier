@@ -43,12 +43,12 @@ export default function SMTPCard({
 					<div className="flex h-full flex-col">
 						<div className="min-w-0 max-w-2xl">
 							<CardTitle className="text-base font-semibold sm:text-lg">
-								SMTP/IMAP Accounts
+								{dict?.platform?.smtpImapAccounts ?? "SMTP/IMAP Accounts"}
 							</CardTitle>
 
 							<p className="mt-1 text-sm leading-5 text-muted-foreground">
-								Manage connected email accounts. Credentials are stored in your
-								vault.
+								{dict?.platform?.smtpCardDescription ??
+									"Manage connected email accounts. Credentials are stored in your vault."}
 							</p>
 
 							<p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground/80">
@@ -64,7 +64,7 @@ export default function SMTPCard({
 								className="!min-h-11 !w-full sm:!min-h-10 sm:!w-auto sm:!px-5"
 								leftSection={<Plus className="size-4" />}
 							>
-								Add Generic Account
+								{dict?.platform?.addGenericAccount ?? "Add Generic Account"}
 							</Button>
 						</div>
 					</div>
@@ -93,7 +93,7 @@ export default function SMTPCard({
 									className="!min-h-10 !w-full sm:!w-auto"
 									leftSection={<Plus className="size-4" />}
 								>
-									Add Generic Account
+									{dict?.platform?.addGenericAccount ?? "Add Generic Account"}
 								</Button>
 							</div>
 						</div>

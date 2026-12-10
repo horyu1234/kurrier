@@ -15,6 +15,7 @@ import type {
 	TextAlignment,
 	TextBlock,
 } from "../types";
+import { useEditorDictionary } from "./editor-dictionary";
 
 type RichTextBlock = TextBlock | HeadingBlock;
 
@@ -105,9 +106,11 @@ type AlignmentFieldProps = {
 };
 
 function AlignmentField({ value, onChange }: AlignmentFieldProps) {
+	const editorText = useEditorDictionary();
+
 	return (
 		<div className={labelClass}>
-			<span>Alignment</span>
+			<span>{editorText?.editorAlignment ?? "Alignment"}</span>
 
 			<div className="grid grid-cols-3 gap-2">
 				{(["left", "center", "right"] as const).map((alignment) => (
@@ -136,9 +139,11 @@ type PaddingFieldsProps = {
 };
 
 function PaddingFields({ padding, onChange }: PaddingFieldsProps) {
+	const editorText = useEditorDictionary();
+
 	return (
 		<div className={labelClass}>
-			<span>Outer padding</span>
+			<span>{editorText?.editorOuterPadding ?? "Outer padding"}</span>
 
 			<div className="grid grid-cols-2 gap-2">
 				{(["top", "right", "bottom", "left"] as const).map((side) => (
@@ -177,6 +182,8 @@ type RichTextInspectorProps = {
 };
 
 function RichTextInspector({ block, onChange }: RichTextInspectorProps) {
+	const editorText = useEditorDictionary();
+
 	const updateStyles = (styles: Partial<RichTextBlockStyles>) => {
 		onChange({
 			...block,
@@ -191,7 +198,7 @@ function RichTextInspector({ block, onChange }: RichTextInspectorProps) {
 		<>
 			{block.type === "heading" && (
 				<label className={labelClass}>
-					<span>Heading level</span>
+					<span>{editorText?.editorHeadingLevel ?? "Heading level"}</span>
 
 					<select
 						className={inputClass}
@@ -205,17 +212,23 @@ function RichTextInspector({ block, onChange }: RichTextInspectorProps) {
 							})
 						}
 					>
-						<option value={1}>Heading 1</option>
+						<option value={1}>
+							{editorText?.editorHeading1 ?? "Heading 1"}
+						</option>
 
-						<option value={2}>Heading 2</option>
+						<option value={2}>
+							{editorText?.editorHeading2 ?? "Heading 2"}
+						</option>
 
-						<option value={3}>Heading 3</option>
+						<option value={3}>
+							{editorText?.editorHeading3 ?? "Heading 3"}
+						</option>
 					</select>
 				</label>
 			)}
 
 			<NumberField
-				label="Font size"
+				label={editorText?.editorFontSize ?? "Font size"}
 				value={block.styles.fontSize}
 				min={8}
 				max={96}
@@ -223,7 +236,7 @@ function RichTextInspector({ block, onChange }: RichTextInspectorProps) {
 			/>
 
 			<NumberField
-				label="Line height"
+				label={editorText?.editorLineHeight ?? "Line height"}
 				value={block.styles.lineHeight}
 				min={0.8}
 				max={3}
@@ -232,7 +245,7 @@ function RichTextInspector({ block, onChange }: RichTextInspectorProps) {
 			/>
 
 			<ColorField
-				label="Text colour"
+				label={editorText?.editorTextColour ?? "Text colour"}
 				value={block.styles.color}
 				onChange={(color) => updateStyles({ color })}
 			/>
@@ -256,6 +269,8 @@ type ButtonInspectorProps = {
 };
 
 function ButtonInspector({ block, onChange }: ButtonInspectorProps) {
+	const editorText = useEditorDictionary();
+
 	const updateStyles = (styles: Partial<ButtonBlock["styles"]>) => {
 		onChange({
 			...block,
@@ -269,7 +284,7 @@ function ButtonInspector({ block, onChange }: ButtonInspectorProps) {
 	return (
 		<>
 			<label className={labelClass}>
-				<span>Label</span>
+				<span>{editorText?.editorButtonLabel ?? "Label"}</span>
 
 				<input
 					type="text"
@@ -301,7 +316,7 @@ function ButtonInspector({ block, onChange }: ButtonInspectorProps) {
 			</label>
 
 			<NumberField
-				label="Font size"
+				label={editorText?.editorFontSize ?? "Font size"}
 				value={block.styles.fontSize}
 				min={8}
 				max={48}
@@ -309,7 +324,7 @@ function ButtonInspector({ block, onChange }: ButtonInspectorProps) {
 			/>
 
 			<ColorField
-				label="Background colour"
+				label={editorText?.editorBackgroundColour ?? "Background colour"}
 				value={block.styles.backgroundColor}
 				onChange={(backgroundColor) =>
 					updateStyles({
@@ -319,13 +334,13 @@ function ButtonInspector({ block, onChange }: ButtonInspectorProps) {
 			/>
 
 			<ColorField
-				label="Text colour"
+				label={editorText?.editorTextColour ?? "Text colour"}
 				value={block.styles.color}
 				onChange={(color) => updateStyles({ color })}
 			/>
 
 			<NumberField
-				label="Border radius"
+				label={editorText?.editorBorderRadius ?? "Border radius"}
 				value={block.styles.borderRadius}
 				min={0}
 				max={100}
@@ -344,7 +359,7 @@ function ButtonInspector({ block, onChange }: ButtonInspectorProps) {
 
 			<div className="grid grid-cols-2 gap-2">
 				<NumberField
-					label="Button vertical"
+					label={editorText?.editorButtonVertical ?? "Button vertical"}
 					value={block.styles.buttonPadding.vertical}
 					min={0}
 					max={100}
@@ -359,7 +374,7 @@ function ButtonInspector({ block, onChange }: ButtonInspectorProps) {
 				/>
 
 				<NumberField
-					label="Button horizontal"
+					label={editorText?.editorButtonHorizontal ?? "Button horizontal"}
 					value={block.styles.buttonPadding.horizontal}
 					min={0}
 					max={200}
@@ -388,6 +403,8 @@ function ImageInspector({
 	onChange,
 	onImageUpload,
 }: ImageInspectorProps) {
+	const editorText = useEditorDictionary();
+
 	const [uploading, setUploading] = useState(false);
 
 	const [uploadError, setUploadError] = useState<string | null>(null);
@@ -420,7 +437,9 @@ function ImageInspector({
 			});
 		} catch (error) {
 			setUploadError(
-				error instanceof Error ? error.message : "Image upload failed",
+				error instanceof Error
+					? error.message
+					: (editorText?.editorImageUploadFailed ?? "Image upload failed"),
 			);
 		} finally {
 			setUploading(false);
@@ -431,7 +450,7 @@ function ImageInspector({
 		<>
 			{onImageUpload && (
 				<div className={labelClass}>
-					<span>Upload image</span>
+					<span>{editorText?.editorUploadImage ?? "Upload image"}</span>
 
 					<label
 						className={[
@@ -441,7 +460,9 @@ function ImageInspector({
 							uploading ? "pointer-events-none opacity-50" : "",
 						].join(" ")}
 					>
-						{uploading ? "Uploading…" : "Choose image"}
+						{uploading
+							? (editorText?.editorUploading ?? "Uploading…")
+							: (editorText?.editorChooseImage ?? "Choose image")}
 
 						<input
 							type="file"
@@ -472,7 +493,7 @@ function ImageInspector({
 			)}
 
 			<label className={labelClass}>
-				<span>Image URL</span>
+				<span>{editorText?.editorImageUrl ?? "Image URL"}</span>
 
 				<input
 					type="url"
@@ -488,7 +509,7 @@ function ImageInspector({
 			</label>
 
 			<label className={labelClass}>
-				<span>Alternative text</span>
+				<span>{editorText?.editorAltText ?? "Alternative text"}</span>
 
 				<input
 					type="text"
@@ -504,7 +525,7 @@ function ImageInspector({
 			</label>
 
 			<NumberField
-				label="Width"
+				label={editorText?.editorWidth ?? "Width"}
 				value={block.styles.width}
 				min={40}
 				max={1200}
@@ -512,7 +533,7 @@ function ImageInspector({
 			/>
 
 			<NumberField
-				label="Border radius"
+				label={editorText?.editorBorderRadius ?? "Border radius"}
 				value={block.styles.borderRadius}
 				min={0}
 				max={200}
@@ -538,6 +559,8 @@ type DividerInspectorProps = {
 };
 
 function DividerInspector({ block, onChange }: DividerInspectorProps) {
+	const editorText = useEditorDictionary();
+
 	const updateStyles = (styles: Partial<DividerBlock["styles"]>) => {
 		onChange({
 			...block,
@@ -551,13 +574,13 @@ function DividerInspector({ block, onChange }: DividerInspectorProps) {
 	return (
 		<>
 			<ColorField
-				label="Divider colour"
+				label={editorText?.editorDividerColour ?? "Divider colour"}
 				value={block.styles.color}
 				onChange={(color) => updateStyles({ color })}
 			/>
 
 			<NumberField
-				label="Thickness"
+				label={editorText?.editorThickness ?? "Thickness"}
 				value={block.styles.thickness}
 				min={1}
 				max={20}
@@ -565,7 +588,7 @@ function DividerInspector({ block, onChange }: DividerInspectorProps) {
 			/>
 
 			<NumberField
-				label="Width (%)"
+				label={editorText?.editorWidthPercent ?? "Width (%)"}
 				value={block.styles.width}
 				min={1}
 				max={100}
@@ -573,7 +596,7 @@ function DividerInspector({ block, onChange }: DividerInspectorProps) {
 			/>
 
 			<label className={labelClass}>
-				<span>Line style</span>
+				<span>{editorText?.editorLineStyle ?? "Line style"}</span>
 
 				<select
 					className={inputClass}
@@ -585,11 +608,11 @@ function DividerInspector({ block, onChange }: DividerInspectorProps) {
 						})
 					}
 				>
-					<option value="solid">Solid</option>
+					<option value="solid">{editorText?.editorSolid ?? "Solid"}</option>
 
-					<option value="dashed">Dashed</option>
+					<option value="dashed">{editorText?.editorDashed ?? "Dashed"}</option>
 
-					<option value="dotted">Dotted</option>
+					<option value="dotted">{editorText?.editorDotted ?? "Dotted"}</option>
 				</select>
 			</label>
 
@@ -612,9 +635,11 @@ type SpacerInspectorProps = {
 };
 
 function SpacerInspector({ block, onChange }: SpacerInspectorProps) {
+	const editorText = useEditorDictionary();
+
 	return (
 		<NumberField
-			label="Height"
+			label={editorText?.editorHeight ?? "Height"}
 			value={block.height}
 			min={4}
 			max={400}
@@ -633,10 +658,13 @@ export function BlockInspector({
 	onChange,
 	onImageUpload,
 }: BlockInspectorProps) {
+	const editorText = useEditorDictionary();
+
 	if (!block) {
 		return (
 			<aside className="h-full overflow-y-auto border-l bg-background p-4 text-sm text-muted-foreground">
-				Select a block to edit its settings.
+				{editorText?.editorSelectBlock ??
+					"Select a block to edit its settings."}
 			</aside>
 		);
 	}

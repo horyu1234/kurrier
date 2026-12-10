@@ -69,14 +69,16 @@ export default function GoogleCard({
 									{googleOAuthConfigured
 										? (dict?.platform?.noGoogleAccountsConnected ??
 											"No Google accounts connected")
-										: "Google OAuth is not configured"}
+										: (dict?.platform?.googleOAuthNotConfigured ??
+											"Google OAuth is not configured")}
 								</div>
 
 								<div className="mt-1 text-xs leading-5 text-muted-foreground">
 									{googleOAuthConfigured
 										? (dict?.platform?.connectGmailOrWorkspace ??
 											"Connect Gmail or Google Workspace to send and sync mail.")
-										: "Configure your Google OAuth application before connecting accounts."}
+										: (dict?.platform?.googleOAuthNotConfiguredHelp ??
+											"Configure your Google OAuth application before connecting accounts.")}
 								</div>
 							</div>
 

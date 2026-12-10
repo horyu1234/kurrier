@@ -2,6 +2,7 @@
 
 import React from "react";
 import { RichTextEditor } from "@mantine/tiptap";
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
 
 type MailComposerBodyProps = {
 	signatureHtml?: string;
@@ -53,6 +54,8 @@ const createPreviewDocument = (signatureHtml: string) => `<!doctype html>
 export default function MailComposerBody({
 	signatureHtml = "",
 }: MailComposerBodyProps) {
+	const dict = useOptionalDictionary();
+
 	return (
 		<div className="min-h-72">
 			<RichTextEditor.Content
@@ -67,7 +70,7 @@ export default function MailComposerBody({
 					<div className="mb-3 w-12 border-t border-neutral-300 dark:border-neutral-700" />
 
 					<iframe
-						title="Email signature preview"
+						title={dict?.mailbox?.signaturePreview ?? "Email signature preview"}
 						srcDoc={createPreviewDocument(signatureHtml)}
 						sandbox="allow-same-origin"
 						tabIndex={-1}

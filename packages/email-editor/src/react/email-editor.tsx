@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { EditorDictionaryContext } from "./editor-dictionary";
 import type { Editor } from "@tiptap/react";
 import {
 	closestCenter,
@@ -269,274 +270,278 @@ export function EmailEditor({
 	};
 
 	return (
-		<div
-			className={[
-				"flex h-full flex-col overflow-hidden rounded-lg border bg-background",
-				isSignature ? "min-h-[520px]" : "min-h-[700px]",
-			].join(" ")}
-			onKeyDown={(event) => {
-				if (
-					(event.metaKey || event.ctrlKey) &&
-					event.key.toLowerCase() === "z"
-				) {
-					event.preventDefault();
+		<EditorDictionaryContext.Provider value={dictionary}>
+			<div
+				className={[
+					"flex h-full flex-col overflow-hidden rounded-lg border bg-background",
+					isSignature ? "min-h-[520px]" : "min-h-[700px]",
+				].join(" ")}
+				onKeyDown={(event) => {
+					if (
+						(event.metaKey || event.ctrlKey) &&
+						event.key.toLowerCase() === "z"
+					) {
+						event.preventDefault();
 
-					if (event.shiftKey) {
-						redo();
-					} else {
-						undo();
+						if (event.shiftKey) {
+							redo();
+						} else {
+							undo();
+						}
 					}
-				}
-			}}
-		>
-			<div className="flex flex-wrap items-center gap-2 border-b bg-neutral-50/60 p-2 dark:bg-neutral-900/40">
-				<div className={toolbarGroupClass}>
-					<ToolbarButton
-						label={dictionary?.editorText ?? "Text"}
-						icon={<Type size={16} />}
-						onClick={addText}
-						showLabel
-					/>
-
-					{!isSignature && (
-						<>
-							<ToolbarButton
-								label={dictionary?.editorHeading ?? "Heading"}
-								icon={<Heading1 size={16} />}
-								onClick={addHeading}
-								showLabel
-							/>
-							<ToolbarButton
-								label={dictionary?.editorButton ?? "Button"}
-								icon={<MousePointerClick size={16} />}
-								onClick={addButton}
-								showLabel
-							/>
-						</>
-					)}
-
-					<ToolbarButton
-						label={dictionary?.editorImage ?? "Image"}
-						icon={<ImagePlus size={16} />}
-						onClick={addImage}
-						showLabel
-					/>
-
-					<ToolbarButton
-						label={dictionary?.editorDivider ?? "Divider"}
-						icon={<Minus size={16} />}
-						onClick={addDivider}
-						showLabel
-					/>
-
-					{!isSignature && (
-						<ToolbarButton
-							label={dictionary?.editorSpacer ?? "Spacer"}
-							icon={<Space size={16} />}
-							onClick={addSpacer}
-							showLabel
-						/>
-					)}
-				</div>
-
-				<div className={toolbarGroupClass}>
-					<ToolbarButton
-						label={dictionary?.editorUndo ?? "Undo"}
-						icon={<Undo2 size={16} />}
-						disabled={!canUndo}
-						onClick={undo}
-					/>
-					<ToolbarButton
-						label={dictionary?.editorRedo ?? "Redo"}
-						icon={<Redo2 size={16} />}
-						disabled={!canRedo}
-						onClick={redo}
-					/>
-				</div>
-
-				{!isSignature && (
+				}}
+			>
+				<div className="flex flex-wrap items-center gap-2 border-b bg-neutral-50/60 p-2 dark:bg-neutral-900/40">
 					<div className={toolbarGroupClass}>
 						<ToolbarButton
-							label={dictionary?.editorEmailSettings ?? "Email settings"}
-							icon={<Settings2 size={16} />}
-							active={selectedBlockId === null}
-							onClick={() => setSelectedBlockId(null)}
+							label={dictionary?.editorText ?? "Text"}
+							icon={<Type size={16} />}
+							onClick={addText}
+							showLabel
+						/>
+
+						{!isSignature && (
+							<>
+								<ToolbarButton
+									label={dictionary?.editorHeading ?? "Heading"}
+									icon={<Heading1 size={16} />}
+									onClick={addHeading}
+									showLabel
+								/>
+								<ToolbarButton
+									label={dictionary?.editorButton ?? "Button"}
+									icon={<MousePointerClick size={16} />}
+									onClick={addButton}
+									showLabel
+								/>
+							</>
+						)}
+
+						<ToolbarButton
+							label={dictionary?.editorImage ?? "Image"}
+							icon={<ImagePlus size={16} />}
+							onClick={addImage}
+							showLabel
+						/>
+
+						<ToolbarButton
+							label={dictionary?.editorDivider ?? "Divider"}
+							icon={<Minus size={16} />}
+							onClick={addDivider}
+							showLabel
+						/>
+
+						{!isSignature && (
+							<ToolbarButton
+								label={dictionary?.editorSpacer ?? "Spacer"}
+								icon={<Space size={16} />}
+								onClick={addSpacer}
+								showLabel
+							/>
+						)}
+					</div>
+
+					<div className={toolbarGroupClass}>
+						<ToolbarButton
+							label={dictionary?.editorUndo ?? "Undo"}
+							icon={<Undo2 size={16} />}
+							disabled={!canUndo}
+							onClick={undo}
+						/>
+						<ToolbarButton
+							label={dictionary?.editorRedo ?? "Redo"}
+							icon={<Redo2 size={16} />}
+							disabled={!canRedo}
+							onClick={redo}
 						/>
 					</div>
-				)}
 
-				<div className={toolbarGroupClass}>
-					<ToolbarButton
-						label={dictionary?.editorMoveUp ?? "Move up"}
-						icon={<ArrowUp size={16} />}
-						disabled={selectedIndex <= 0}
-						onClick={() => moveSelected(-1)}
-					/>
-					<ToolbarButton
-						label={dictionary?.editorMoveDown ?? "Move down"}
-						icon={<ArrowDown size={16} />}
-						disabled={
-							selectedIndex === -1 || selectedIndex === value.blocks.length - 1
-						}
-						onClick={() => moveSelected(1)}
-					/>
-					<ToolbarButton
-						label={dictionary?.editorDuplicate ?? "Duplicate"}
-						icon={<Copy size={16} />}
-						disabled={selectedIndex === -1}
-						onClick={duplicateSelected}
-					/>
-					<ToolbarButton
-						label={dictionary?.delete ?? "Delete"}
-						icon={<Trash2 size={16} />}
-						disabled={selectedIndex === -1}
-						destructive
-						onClick={deleteSelected}
-					/>
-				</div>
-			</div>
-
-			{selectedBlock &&
-				(selectedBlock.type === "text" || selectedBlock.type === "heading") && (
-					<div className="flex flex-wrap items-center gap-3 border-b bg-muted/30 px-3 py-2">
-						<div className="min-w-0 overflow-x-auto">
-							<RichTextToolbar
-								editor={
-									activeTextEditor?.blockId === selectedBlock.id
-										? activeTextEditor.editor
-										: null
-								}
-								showLists={selectedBlock.type === "text"}
+					{!isSignature && (
+						<div className={toolbarGroupClass}>
+							<ToolbarButton
+								label={dictionary?.editorEmailSettings ?? "Email settings"}
+								icon={<Settings2 size={16} />}
+								active={selectedBlockId === null}
+								onClick={() => setSelectedBlockId(null)}
 							/>
 						</div>
+					)}
 
-						{variables.length > 0 && (
-							<div className="sm:ml-auto">
-								<VariablePicker
+					<div className={toolbarGroupClass}>
+						<ToolbarButton
+							label={dictionary?.editorMoveUp ?? "Move up"}
+							icon={<ArrowUp size={16} />}
+							disabled={selectedIndex <= 0}
+							onClick={() => moveSelected(-1)}
+						/>
+						<ToolbarButton
+							label={dictionary?.editorMoveDown ?? "Move down"}
+							icon={<ArrowDown size={16} />}
+							disabled={
+								selectedIndex === -1 ||
+								selectedIndex === value.blocks.length - 1
+							}
+							onClick={() => moveSelected(1)}
+						/>
+						<ToolbarButton
+							label={dictionary?.editorDuplicate ?? "Duplicate"}
+							icon={<Copy size={16} />}
+							disabled={selectedIndex === -1}
+							onClick={duplicateSelected}
+						/>
+						<ToolbarButton
+							label={dictionary?.delete ?? "Delete"}
+							icon={<Trash2 size={16} />}
+							disabled={selectedIndex === -1}
+							destructive
+							onClick={deleteSelected}
+						/>
+					</div>
+				</div>
+
+				{selectedBlock &&
+					(selectedBlock.type === "text" ||
+						selectedBlock.type === "heading") && (
+						<div className="flex flex-wrap items-center gap-3 border-b bg-muted/30 px-3 py-2">
+							<div className="min-w-0 overflow-x-auto">
+								<RichTextToolbar
 									editor={
 										activeTextEditor?.blockId === selectedBlock.id
 											? activeTextEditor.editor
 											: null
 									}
-									variables={variables}
+									showLists={selectedBlock.type === "text"}
 								/>
 							</div>
-						)}
-					</div>
-				)}
 
-			<div
-				className={[
-					"grid min-h-0 flex-1 grid-cols-1",
-					isSignature
-						? "lg:grid-cols-[minmax(0,1fr)_280px]"
-						: "xl:grid-cols-[minmax(0,1fr)_280px]",
-				].join(" ")}
-			>
+							{variables.length > 0 && (
+								<div className="sm:ml-auto">
+									<VariablePicker
+										editor={
+											activeTextEditor?.blockId === selectedBlock.id
+												? activeTextEditor.editor
+												: null
+										}
+										variables={variables}
+									/>
+								</div>
+							)}
+						</div>
+					)}
+
 				<div
-					className="min-h-[320px] overflow-auto p-3 sm:p-5 lg:p-8"
-					style={{
-						backgroundColor: value.settings.backgroundColor,
-					}}
+					className={[
+						"grid min-h-0 flex-1 grid-cols-1",
+						isSignature
+							? "lg:grid-cols-[minmax(0,1fr)_280px]"
+							: "xl:grid-cols-[minmax(0,1fr)_280px]",
+					].join(" ")}
 				>
 					<div
-						className="mx-auto min-h-40 shadow-sm"
+						className="min-h-[320px] overflow-auto p-3 sm:p-5 lg:p-8"
 						style={{
-							maxWidth: value.settings.contentWidth,
-							backgroundColor: value.settings.contentBackgroundColor,
-							fontFamily: value.settings.fontFamily,
-							color: value.settings.textColor,
+							backgroundColor: value.settings.backgroundColor,
 						}}
 					>
-						<DndContext
-							sensors={sensors}
-							collisionDetection={closestCenter}
-							onDragEnd={handleDragEnd}
+						<div
+							className="mx-auto min-h-40 shadow-sm"
+							style={{
+								maxWidth: value.settings.contentWidth,
+								backgroundColor: value.settings.contentBackgroundColor,
+								fontFamily: value.settings.fontFamily,
+								color: value.settings.textColor,
+							}}
 						>
-							<SortableContext
-								items={value.blocks.map((block) => block.id)}
-								strategy={verticalListSortingStrategy}
+							<DndContext
+								sensors={sensors}
+								collisionDetection={closestCenter}
+								onDragEnd={handleDragEnd}
 							>
-								{value.blocks.map((block) => (
-									<SortableBlock key={block.id} id={block.id}>
-										{block.type === "image" ? (
-											<ImageBlockEditor
-												block={block}
-												selected={block.id === selectedBlockId}
-												onSelect={() => setSelectedBlockId(block.id)}
-											/>
-										) : block.type === "button" ? (
-											<ButtonBlockEditor
-												block={block}
-												selected={block.id === selectedBlockId}
-												onSelect={() => setSelectedBlockId(block.id)}
-											/>
-										) : block.type === "divider" ? (
-											<DividerBlockEditor
-												block={block}
-												selected={block.id === selectedBlockId}
-												onSelect={() => setSelectedBlockId(block.id)}
-											/>
-										) : block.type === "spacer" ? (
-											<SpacerBlockEditor
-												block={block}
-												selected={block.id === selectedBlockId}
-												onSelect={() => setSelectedBlockId(block.id)}
-											/>
-										) : (
-											<RichTextBlockEditor
-												block={block}
-												selected={block.id === selectedBlockId}
-												onSelect={() => setSelectedBlockId(block.id)}
-												onEditorReady={(editor) =>
-													setActiveTextEditor({
-														blockId: block.id,
-														editor,
-													})
-												}
-												onChange={(content) =>
-													commit(
-														updateBlock(value, block.id, (current) => ({
-															...current,
-															content,
-														})),
-														`content:${block.id}`,
-													)
-												}
-											/>
-										)}
-									</SortableBlock>
-								))}
-							</SortableContext>
-						</DndContext>
+								<SortableContext
+									items={value.blocks.map((block) => block.id)}
+									strategy={verticalListSortingStrategy}
+								>
+									{value.blocks.map((block) => (
+										<SortableBlock key={block.id} id={block.id}>
+											{block.type === "image" ? (
+												<ImageBlockEditor
+													block={block}
+													selected={block.id === selectedBlockId}
+													onSelect={() => setSelectedBlockId(block.id)}
+												/>
+											) : block.type === "button" ? (
+												<ButtonBlockEditor
+													block={block}
+													selected={block.id === selectedBlockId}
+													onSelect={() => setSelectedBlockId(block.id)}
+												/>
+											) : block.type === "divider" ? (
+												<DividerBlockEditor
+													block={block}
+													selected={block.id === selectedBlockId}
+													onSelect={() => setSelectedBlockId(block.id)}
+												/>
+											) : block.type === "spacer" ? (
+												<SpacerBlockEditor
+													block={block}
+													selected={block.id === selectedBlockId}
+													onSelect={() => setSelectedBlockId(block.id)}
+												/>
+											) : (
+												<RichTextBlockEditor
+													block={block}
+													selected={block.id === selectedBlockId}
+													onSelect={() => setSelectedBlockId(block.id)}
+													onEditorReady={(editor) =>
+														setActiveTextEditor({
+															blockId: block.id,
+															editor,
+														})
+													}
+													onChange={(content) =>
+														commit(
+															updateBlock(value, block.id, (current) => ({
+																...current,
+																content,
+															})),
+															`content:${block.id}`,
+														)
+													}
+												/>
+											)}
+										</SortableBlock>
+									))}
+								</SortableContext>
+							</DndContext>
 
-						{value.blocks.length === 0 && (
-							<button
-								type="button"
-								className="w-full p-12 text-sm text-muted-foreground"
-								onClick={addText}
-							>
-								{dictionary?.editorAddFirstBlock ?? "Add your first block"}
-							</button>
-						)}
+							{value.blocks.length === 0 && (
+								<button
+									type="button"
+									className="w-full p-12 text-sm text-muted-foreground"
+									onClick={addText}
+								>
+									{dictionary?.editorAddFirstBlock ?? "Add your first block"}
+								</button>
+							)}
+						</div>
 					</div>
-				</div>
 
-				{!isSignature && selectedBlockId === null ? (
-					<DocumentInspector
-						settings={value.settings}
-						onChange={(settings) =>
-							commit({ ...value, settings }, "document-settings")
-						}
-					/>
-				) : (
-					<BlockInspector
-						block={selectedBlock}
-						onChange={changeSelectedBlock}
-						onImageUpload={onImageUpload}
-					/>
-				)}
+					{!isSignature && selectedBlockId === null ? (
+						<DocumentInspector
+							settings={value.settings}
+							onChange={(settings) =>
+								commit({ ...value, settings }, "document-settings")
+							}
+						/>
+					) : (
+						<BlockInspector
+							block={selectedBlock}
+							onChange={changeSelectedBlock}
+							onImageUpload={onImageUpload}
+						/>
+					)}
+				</div>
 			</div>
-		</div>
+		</EditorDictionaryContext.Provider>
 	);
 }

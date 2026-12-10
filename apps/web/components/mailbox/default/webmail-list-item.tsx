@@ -234,7 +234,9 @@ export default function WebmailListItem({
 						variant: "subtle",
 						color: "gray",
 						size: "compact-xs",
-						"aria-label": mailboxThreadItem.starred ? "Unstar" : "Star",
+						"aria-label": mailboxThreadItem.starred
+							? (dict?.mailbox?.unstar ?? "Unstar")
+							: (dict?.mailbox?.star ?? "Star"),
 						children: mailboxThreadItem.starred ? (
 							<IconStarFilled className="text-yellow-400" size={12} />
 						) : (

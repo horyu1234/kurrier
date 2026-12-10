@@ -159,11 +159,15 @@ const prepareHtml = (
 
 export default function EmailViewer({ message }: { message: MessageEntity }) {
 	const dict = useOptionalDictionary();
+	const noContentText = dict?.mailbox?.noContent ?? "No content";
 	const hostRef = useRef<HTMLDivElement>(null);
 
 	const [hideQuotes, setHideQuotes] = useState(true);
 	const [showRemoteImages, setShowRemoteImages] = useState(false);
 	const [prepared, setPrepared] = useState<PreparedHtml>(EMPTY_PREPARED);
+	const previousEmailsLabel = hideQuotes
+		? (dict?.mailbox?.showPreviousEmails ?? "Show previous emails")
+		: (dict?.mailbox?.hidePreviousEmails ?? "Hide previous emails");
 
 	const senderEmail =
 		message?.from?.value?.[0]?.address?.toLowerCase() ?? "unknown";
@@ -177,10 +181,10 @@ export default function EmailViewer({ message }: { message: MessageEntity }) {
 
 		return `
 			<div class="kurrier-plain-text">
-				${escapeText((message.text || "No content").toString())}
+				${escapeText((message.text || noContentText).toString())}
 			</div>
 		`;
-	}, [message.html, message.text]);
+	}, [message.html, message.text, noContentText]);
 
 	useEffect(() => {
 		setHideQuotes(true);
@@ -222,7 +226,7 @@ export default function EmailViewer({ message }: { message: MessageEntity }) {
 					setPrepared({
 						html: `
 							<div class="kurrier-plain-text">
-								${escapeText((message.text || "No content").toString())}
+								${escapeText((message.text || noContentText).toString())}
 							</div>
 						`,
 						hasRemoteImages: false,
@@ -237,7 +241,7 @@ export default function EmailViewer({ message }: { message: MessageEntity }) {
 		return () => {
 			cancelled = true;
 		};
-	}, [rawHtml, showRemoteImages, message.text]);
+	}, [rawHtml, showRemoteImages, message.text, noContentText]);
 
 	useEffect(() => {
 		const host = hostRef.current;
@@ -289,11 +293,14 @@ export default function EmailViewer({ message }: { message: MessageEntity }) {
 						</div>
 
 						<div className="min-w-0">
-							<p className="text-sm font-medium">Remote images are blocked</p>
+							<p className="text-sm font-medium">
+								{dict?.mailbox?.remoteImagesBlocked ??
+									"Remote images are blocked"}
+							</p>
 
 							<p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-								Images from external servers can be used to track when you open
-								a message.
+								{dict?.mailbox?.remoteImagesBlockedDescription ??
+									"Images from external servers can be used to track when you open a message."}
 							</p>
 						</div>
 					</div>
@@ -327,10 +334,8 @@ export default function EmailViewer({ message }: { message: MessageEntity }) {
 						variant="subtle"
 						size="sm"
 						onClick={() => setHideQuotes((current) => !current)}
-						title={hideQuotes ? "Show previous emails" : "Hide previous emails"}
-						aria-label={
-							hideQuotes ? "Show previous emails" : "Hide previous emails"
-						}
+						title={previousEmailsLabel}
+						aria-label={previousEmailsLabel}
 					>
 						{hideQuotes ? <Ellipsis size={17} /> : <EyeOff size={16} />}
 					</ActionIcon>

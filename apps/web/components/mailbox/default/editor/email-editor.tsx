@@ -20,6 +20,7 @@ import type { FormState, PublicConfig } from "@schema";
 import { DynamicContextProvider } from "@/hooks/use-dynamic-context";
 import { toast } from "sonner";
 import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
+import { resolveDictMessage } from "@/lib/resolve-dict-message";
 
 export type EmailEditorHandle = {
 	focus: () => void;
@@ -74,7 +75,10 @@ const EmailEditor = forwardRef<EmailEditorHandle, Props>(
 		useEffect(() => {
 			if (formState.error) {
 				toast.error(dict?.common?.error ?? "Error", {
-					description: formState.error,
+					description: resolveDictMessage(
+						dict?.actions,
+						String(formState.error),
+					),
 				});
 			} else if (formState.success) {
 				handleClose();
@@ -82,7 +86,7 @@ const EmailEditor = forwardRef<EmailEditorHandle, Props>(
 					description: formState.success,
 				});
 			}
-		}, [formState]);
+		}, [formState, dict?.actions]);
 
 		return (
 			<>

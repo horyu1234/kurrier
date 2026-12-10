@@ -22,5 +22,8 @@
 	"switchToLightMode": "Przełącz na jasny motyw",
 	"switchToDarkMode": "Przełącz na ciemny motyw",
 	"switchToThemePrefix": "Przełącz na motyw ",
-	"switchToThemeSuffix": ""
+	"switchToThemeSuffix": "",
+	"toggle": "Toggle",
+	"submit": "Submit",
+	"errorPrefix": "Error:"
 }

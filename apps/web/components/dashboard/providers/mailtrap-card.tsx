@@ -25,6 +25,7 @@ import type {
 } from "@/lib/actions/dashboard";
 import { verifyMailtrapConnection } from "@/lib/actions/dashboard";
 import { parseSecret } from "@/lib/utils";
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
 
 export default function MailtrapCard({
 	providerId,
@@ -37,13 +38,15 @@ export default function MailtrapCard({
 	mailtrapIdentities: FetchProviderIdentitiesResult;
 	decryptedSecret: FetchDecryptedSecretsResultRow | undefined;
 }) {
+	const dict = useOptionalDictionary();
+
 	const verified = Boolean(parseSecret(decryptedSecret).verified);
 
 	const openAddModal = () => {
 		const openModalId = modals.open({
 			title: (
 				<div className="font-semibold text-brand-foreground">
-					Add Mailtrap Identity
+					{dict?.platform?.mailtrapAddIdentity ?? "Add Mailtrap Identity"}
 				</div>
 			),
 			closeOnEscape: false,
@@ -61,7 +64,7 @@ export default function MailtrapCard({
 
 	const copyWebhookUrl = () => {
 		navigator.clipboard.writeText(webhookUrl);
-		toast.success("Webhook URL copied");
+		toast.success(dict?.platform?.webhookUrlCopied ?? "Webhook URL copied");
 	};
 
 	return (
@@ -78,7 +81,8 @@ export default function MailtrapCard({
 					</div>
 
 					<p className="text-sm text-muted-foreground">
-						Receive email through Mailtrap inbound inboxes.
+						{dict?.platform?.mailtrapDescription ??
+							"Receive email through Mailtrap inbound inboxes."}
 					</p>
 
 					<p className="text-xs text-muted-foreground/80">
@@ -90,10 +94,11 @@ export default function MailtrapCard({
 					<div className="rounded-md border bg-muted/50 divide-y divide-border overflow-hidden">
 						<div className="p-4">
 							<div className="text-sm font-medium text-foreground">
-								Webhook URL
+								{dict?.platform?.webhookUrl ?? "Webhook URL"}
 							</div>
 							<p className="mt-0.5 text-xs text-muted-foreground">
-								Configure this URL as your webhook endpoint in Mailtrap.
+								{dict?.platform?.mailtrapWebhookHelp ??
+									"Configure this URL as your webhook endpoint in Mailtrap."}
 							</p>
 
 							<div className="mt-2 flex items-center gap-2">
@@ -110,10 +115,11 @@ export default function MailtrapCard({
 						<div className="grid grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
 							<div className="p-4">
 								<div className="text-sm font-medium text-foreground">
-									Credentials
+									{dict?.platform?.credentials ?? "Credentials"}
 								</div>
 								<p className="mt-0.5 text-xs text-muted-foreground">
-									Stored securely in your workspace vault.
+									{dict?.platform?.storedInWorkspaceVault ??
+										"Stored securely in your workspace vault."}
 								</p>
 
 								<div className="mt-3">
@@ -126,15 +132,18 @@ export default function MailtrapCard({
 
 							<div className="p-4">
 								<div className="text-sm font-medium text-foreground">
-									Test Connection
+									{dict?.platform?.testConnection ?? "Test Connection"}
 								</div>
 								<p className="mt-0.5 text-xs text-muted-foreground">
-									Verify we can access your Mailtrap account.
+									{dict?.platform?.mailtrapTestHelp ??
+										"Verify we can access your Mailtrap account."}
 								</p>
 
 								<ReusableFormButton
 									action={verifyMailtrapConnection}
-									label="Verify Connection"
+									label={
+										dict?.platform?.verifyConnection ?? "Verify Connection"
+									}
 									notify={{ kind: "toast" }}
 									buttonProps={{
 										className: "mt-3",
@@ -154,7 +163,7 @@ export default function MailtrapCard({
 					<div>
 						<Button size="sm" className="gap-2" onClick={openAddModal}>
 							<Plus className="h-4 w-4" />
-							Add Identity
+							{dict?.platform?.addIdentity ?? "Add Identity"}
 						</Button>
 					</div>
 
@@ -162,11 +171,13 @@ export default function MailtrapCard({
 						<div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground text-center flex flex-col items-center gap-4 bg-muted">
 							<div>
 								<div className="font-medium text-card-foreground">
-									No Mailtrap identities yet
+									{dict?.platform?.mailtrapNoIdentities ??
+										"No Mailtrap identities yet"}
 								</div>
 
 								<div className="text-xs text-card-foreground mt-1">
-									Add the email address that routes into your Mailtrap inbox.
+									{dict?.platform?.mailtrapNoIdentitiesHelp ??
+										"Add the email address that routes into your Mailtrap inbox."}
 								</div>
 							</div>
 
@@ -177,7 +188,7 @@ export default function MailtrapCard({
 								onClick={openAddModal}
 							>
 								<Plus className="h-4 w-4" />
-								Add Mailtrap Identity
+								{dict?.platform?.mailtrapAddIdentity ?? "Add Mailtrap Identity"}
 							</Button>
 						</div>
 					)}
@@ -193,8 +204,8 @@ export default function MailtrapCard({
 					<div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
 						<div className="flex items-center gap-1.5">
 							<Info className="h-3.5 w-3.5 shrink-0" />
-							Incoming emails will be processed and stored in the identity
-							mailboxes you choose.
+							{dict?.platform?.mailtrapIncomingHelp ??
+								"Incoming emails will be processed and stored in the identity mailboxes you choose."}
 						</div>
 
 						<a
@@ -203,7 +214,7 @@ export default function MailtrapCard({
 							rel="noreferrer"
 							className="flex shrink-0 items-center gap-1 text-primary hover:underline"
 						>
-							Learn more about Mailtrap
+							{dict?.platform?.mailtrapLearnMore ?? "Learn more about Mailtrap"}
 							<ExternalLink className="h-3 w-3 shrink-0" />
 						</a>
 					</div>

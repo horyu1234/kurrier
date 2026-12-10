@@ -9,12 +9,15 @@ import { ReusableForm } from "@/components/common/reusable-form";
 import type { FetchDecryptedSecretsResultRow } from "@/lib/actions/dashboard";
 import { saveMailtrapCredentials } from "@/lib/actions/dashboard";
 import { parseSecret } from "@/lib/utils";
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
 
 function CopyButton({ value }: { value: string }) {
+	const dict = useOptionalDictionary();
+
 	const copyValue = () => {
 		if (!value) return;
 		navigator.clipboard.writeText(value);
-		toast.success("Copied");
+		toast.success(dict?.platform?.copied ?? "Copied");
 	};
 
 	return (
@@ -31,6 +34,8 @@ function MailtrapCredentialsForm({
 	providerId: string;
 	decryptedSecret: FetchDecryptedSecretsResultRow | undefined;
 }) {
+	const dict = useOptionalDictionary();
+
 	const existing = parseSecret(decryptedSecret);
 
 	const fields = [
@@ -72,8 +77,8 @@ function MailtrapCredentialsForm({
 			},
 			bottomStartPrefix: (
 				<span className="text-xs text-muted-foreground">
-					The webhook signing secret from your Mailtrap inbox's webhook
-					settings.
+					{dict?.platform?.mailtrapWebhookSecretHelp ??
+						"The webhook signing secret from your Mailtrap inbox's webhook settings."}
 				</span>
 			),
 		},
@@ -85,7 +90,9 @@ function MailtrapCredentialsForm({
 			fields={fields}
 			onSuccess={() => modals.closeAll()}
 			submitButtonProps={{
-				submitLabel: "Save Mailtrap Credentials",
+				submitLabel:
+					dict?.platform?.mailtrapSaveCredentials ??
+					"Save Mailtrap Credentials",
 				wrapperClasses: "justify-center mt-6 flex",
 				fullWidth: true,
 			}}
@@ -100,11 +107,14 @@ export default function MailtrapCredentialsButton({
 	providerId: string;
 	decryptedSecret: FetchDecryptedSecretsResultRow | undefined;
 }) {
+	const dict = useOptionalDictionary();
+
 	const openModal = () => {
 		modals.open({
 			title: (
 				<div className="font-semibold text-brand-foreground">
-					Edit Mailtrap Credentials
+					{dict?.platform?.mailtrapEditCredentials ??
+						"Edit Mailtrap Credentials"}
 				</div>
 			),
 			size: "lg",
@@ -113,11 +123,13 @@ export default function MailtrapCredentialsButton({
 			children: (
 				<div className="space-y-6 p-2">
 					<div>
-						<h3 className="text-base font-semibold">Mailtrap account</h3>
+						<h3 className="text-base font-semibold">
+							{dict?.platform?.mailtrapAccount ?? "Mailtrap account"}
+						</h3>
 
 						<p className="mt-1 text-sm text-muted-foreground">
-							Enter the API token and webhook signing secret from your Mailtrap
-							account.
+							{dict?.platform?.mailtrapCredentialsHelp ??
+								"Enter the API token and webhook signing secret from your Mailtrap account."}
 						</p>
 					</div>
 
@@ -137,7 +149,7 @@ export default function MailtrapCredentialsButton({
 			leftSection={<Pencil className="size-4" />}
 			onClick={openModal}
 		>
-			Edit Credentials
+			{dict?.platform?.editCredentials ?? "Edit Credentials"}
 		</Button>
 	);
 }

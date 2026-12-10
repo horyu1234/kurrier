@@ -22,5 +22,8 @@
 	"switchToLightMode": "Mudar para o modo claro",
 	"switchToDarkMode": "Mudar para o modo escuro",
 	"switchToThemePrefix": "Mudar para o tema ",
-	"switchToThemeSuffix": ""
+	"switchToThemeSuffix": "",
+	"toggle": "Toggle",
+	"submit": "Submit",
+	"errorPrefix": "Error:"
 }

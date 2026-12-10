@@ -1058,8 +1058,8 @@ export const testSendingEmail = async (
 			});
 
 			return ok
-				? { success: true, message: "Test email sent successfully." }
-				: { success: false, error: "Failed to send test email." };
+				? { success: true, message: "dashboard.testEmailSent" }
+				: { success: false, error: "dashboard.testEmailFailed" };
 		}
 
 		if (userIdentity?.providers) {
@@ -1075,8 +1075,8 @@ export const testSendingEmail = async (
 			});
 
 			return ok
-				? { success: true, message: "Test email sent successfully." }
-				: { success: false, error: "Failed to send test email." };
+				? { success: true, message: "dashboard.testEmailSent" }
+				: { success: false, error: "dashboard.testEmailFailed" };
 		}
 
 		if (userIdentity?.identities?.metaData?.provider === "google") {
@@ -1091,11 +1091,11 @@ export const testSendingEmail = async (
 			});
 
 			return ok
-				? { success: true, message: "Test email sent successfully." }
-				: { success: false, error: "Failed to send test email." };
+				? { success: true, message: "dashboard.testEmailSent" }
+				: { success: false, error: "dashboard.testEmailFailed" };
 		}
 
-		return { success: false, error: "Provider not supported yet." };
+		return { success: false, error: "dashboard.providerNotSupported" };
 	});
 };
 
@@ -1241,7 +1241,7 @@ export const deleteEmailIdentity = async (
 
 		return {
 			success: true,
-			message: "Deleted email identity",
+			message: "dashboard.emailIdentityDeleted",
 		};
 	});
 };
@@ -1938,7 +1938,7 @@ export async function createProviderIdentity(
 		const providerType = data.providerType;
 
 		if (!isSimpleEmailIdentityProvider(providerType)) {
-			return { success: false, error: "Unknown provider type" };
+			return { success: false, error: "dashboard.unknownProviderType" };
 		}
 
 		let value: string;
@@ -1947,11 +1947,11 @@ export async function createProviderIdentity(
 		if (providerType === "inbound") {
 			const label = String(data.label || "").trim();
 			if (!label) {
-				return { success: false, error: "Identity label is required" };
+				return { success: false, error: "dashboard.identityLabelRequired" };
 			}
 			const slug = slugify(label);
 			if (!slug) {
-				return { success: false, error: "Invalid identity label" };
+				return { success: false, error: "dashboard.invalidIdentityLabel" };
 			}
 			value = `${slug}@inbound.kurrier`;
 			displayName = label;
@@ -1960,7 +1960,7 @@ export async function createProviderIdentity(
 				.trim()
 				.toLowerCase();
 			if (!value || !value.includes("@")) {
-				return { success: false, error: "A valid email address is required" };
+				return { success: false, error: "dashboard.validEmailRequired" };
 			}
 			displayName = value;
 		}
@@ -1972,7 +1972,7 @@ export async function createProviderIdentity(
 		if (!userId) {
 			return {
 				success: false,
-				error: "Not signed in",
+				error: "dashboard.notSignedIn",
 			};
 		}
 
@@ -2253,7 +2253,7 @@ export async function saveGoogleOAuthConfig(
 		if (!clientId || !clientSecret) {
 			return {
 				success: false,
-				error: "Google Client ID and Client Secret are required.",
+				error: "dashboard.googleOAuthRequired",
 			};
 		}
 
@@ -2307,7 +2307,7 @@ export async function saveGoogleOAuthConfig(
 
 		return {
 			success: true,
-			message: "Google Mail OAuth configuration saved.",
+			message: "dashboard.googleOAuthSaved",
 		};
 	});
 }
@@ -2324,13 +2324,13 @@ export async function saveMailtrapCredentials(
 		const webhookSecret = String(data.webhookSecret || "").trim();
 
 		if (!providerId) {
-			return { success: false, error: "Missing provider id" };
+			return { success: false, error: "dashboard.missingProviderId" };
 		}
 
 		if (!apiToken || !webhookSecret) {
 			return {
 				success: false,
-				error: "Mailtrap API token and webhook secret are required",
+				error: "dashboard.mailtrapCredentialsRequired",
 			};
 		}
 
@@ -2380,7 +2380,7 @@ export async function saveMailtrapCredentials(
 
 		return {
 			success: true,
-			message: "Mailtrap credentials saved",
+			message: "dashboard.mailtrapCredentialsSaved",
 		};
 	});
 }
@@ -2440,7 +2440,7 @@ export const verifyMailtrapConnection = async (
 		const providerId = String(formData.get("providerId") || "").trim();
 
 		if (!providerId) {
-			return { success: false, error: "Missing provider id" };
+			return { success: false, error: "dashboard.missingProviderId" };
 		}
 
 		const [providerSecret] = await fetchDecryptedSecrets({
@@ -2456,7 +2456,7 @@ export const verifyMailtrapConnection = async (
 		let res: VerifyResult;
 
 		if (!apiToken) {
-			res = { ok: false, message: "No Mailtrap API token configured" };
+			res = { ok: false, message: "dashboard.mailtrapNoToken" };
 		} else {
 			try {
 				const { inboxes, truncated } =
@@ -2525,7 +2525,7 @@ export async function saveCustomEmailProvider(
 		if (!name || !smtpHost || !smtpPort) {
 			return {
 				success: false,
-				error: "Provider name, SMTP host and SMTP port are required.",
+				error: "dashboard.customProviderRequiredFields",
 			};
 		}
 
@@ -2538,7 +2538,7 @@ export async function saveCustomEmailProvider(
 		if (!id) {
 			return {
 				success: false,
-				error: "Could not create a valid provider id from the name.",
+				error: "dashboard.customProviderInvalidId",
 			};
 		}
 
@@ -2569,7 +2569,7 @@ export async function saveCustomEmailProvider(
 		if (existingProviders.some((item) => item.id === provider.id)) {
 			return {
 				success: false,
-				error: "An email provider with this name already exists.",
+				error: "dashboard.customProviderExists",
 			};
 		}
 
@@ -2623,7 +2623,7 @@ export async function saveCustomEmailProvider(
 
 		return {
 			success: true,
-			message: "Email provider added.",
+			message: "dashboard.customProviderAdded",
 		};
 	});
 }
@@ -2729,15 +2729,14 @@ export async function disconnectMicrosoftAccount(
 		if (!account) {
 			return {
 				success: false,
-				error: "Microsoft account not found.",
+				error: "dashboard.microsoftAccountNotFound",
 			};
 		}
 
 		if (account.identityId) {
 			return {
 				success: false,
-				error:
-					"Remove the linked email identity before disconnecting this Microsoft account.",
+				error: "dashboard.microsoftRemoveIdentityFirst",
 			};
 		}
 
@@ -2765,7 +2764,7 @@ export async function disconnectMicrosoftAccount(
 
 		return {
 			success: true,
-			message: "Microsoft account disconnected.",
+			message: "dashboard.microsoftDisconnected",
 		};
 	});
 }

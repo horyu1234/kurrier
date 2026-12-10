@@ -10,6 +10,7 @@ import {
 import StarterKit from "@tiptap/starter-kit";
 
 import type { HeadingBlock, TextBlock } from "../types";
+import { useEditorDictionary } from "./editor-dictionary";
 
 type RichTextBlockEditorProps = {
 	block: TextBlock | HeadingBlock;
@@ -63,6 +64,8 @@ export function RichTextToolbar({
 	editor: Editor | null;
 	showLists: boolean;
 }) {
+	const editorText = useEditorDictionary();
+
 	const state = useEditorState({
 		editor,
 		selector: ({ editor: currentEditor }) => ({
@@ -82,7 +85,10 @@ export function RichTextToolbar({
 	const editLink = () => {
 		const currentHref = editor.getAttributes("link").href ?? "";
 
-		const href = window.prompt("Enter the link URL", currentHref);
+		const href = window.prompt(
+			editorText?.editorEnterLinkUrl ?? "Enter the link URL",
+			currentHref,
+		);
 
 		if (href === null) {
 			return;
@@ -107,7 +113,7 @@ export function RichTextToolbar({
 	return (
 		<div className="flex flex-wrap items-center gap-1">
 			<ToolbarButton
-				title="Bold"
+				title={editorText?.formatBold ?? "Bold"}
 				active={state?.bold}
 				onClick={() => editor.chain().focus().toggleBold().run()}
 			>
@@ -115,7 +121,7 @@ export function RichTextToolbar({
 			</ToolbarButton>
 
 			<ToolbarButton
-				title="Italic"
+				title={editorText?.formatItalic ?? "Italic"}
 				active={state?.italic}
 				onClick={() => editor.chain().focus().toggleItalic().run()}
 			>
@@ -123,7 +129,7 @@ export function RichTextToolbar({
 			</ToolbarButton>
 
 			<ToolbarButton
-				title="Underline"
+				title={editorText?.editorUnderline ?? "Underline"}
 				active={state?.underline}
 				onClick={() => editor.chain().focus().toggleUnderline().run()}
 			>
@@ -135,36 +141,40 @@ export function RichTextToolbar({
 					<div className="mx-1 h-5 border-l" />
 
 					<ToolbarButton
-						title="Bullet list"
+						title={editorText?.formatBulletList ?? "Bullet list"}
 						active={state?.bulletList}
 						onClick={() => editor.chain().focus().toggleBulletList().run()}
 					>
-						• List
+						{editorText?.editorBulletListShort ?? "• List"}
 					</ToolbarButton>
 
 					<ToolbarButton
-						title="Numbered list"
+						title={editorText?.editorNumberedList ?? "Numbered list"}
 						active={state?.orderedList}
 						onClick={() => editor.chain().focus().toggleOrderedList().run()}
 					>
-						1. List
+						{editorText?.editorNumberedListShort ?? "1. List"}
 					</ToolbarButton>
 				</>
 			)}
 
 			<div className="mx-1 h-5 border-l" />
 
-			<ToolbarButton title="Edit link" active={state?.link} onClick={editLink}>
-				Link
+			<ToolbarButton
+				title={editorText?.editorEditLink ?? "Edit link"}
+				active={state?.link}
+				onClick={editLink}
+			>
+				{editorText?.editorLink ?? "Link"}
 			</ToolbarButton>
 
 			<ToolbarButton
-				title="Remove formatting"
+				title={editorText?.editorRemoveFormatting ?? "Remove formatting"}
 				onClick={() =>
 					editor.chain().focus().unsetAllMarks().clearNodes().run()
 				}
 			>
-				Clear
+				{editorText?.editorClear ?? "Clear"}
 			</ToolbarButton>
 		</div>
 	);

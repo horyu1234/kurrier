@@ -95,12 +95,13 @@ export default async function ProvidersPage({
 						<div className="flex items-start justify-between gap-4 border-b px-5 py-4">
 							<div>
 								<h2 className="text-sm font-semibold text-foreground">
-									Configured email providers
+									{dict?.platform?.configuredEmailProviders ??
+										"Configured email providers"}
 								</h2>
 
 								<p className="mt-1 text-xs text-muted-foreground">
-									Preconfigure SMTP and IMAP servers that workspace members can
-									connect to.
+									{dict?.platform?.configuredEmailProvidersDescription ??
+										"Preconfigure SMTP and IMAP servers that workspace members can connect to."}
 								</p>
 							</div>
 
@@ -121,12 +122,13 @@ export default async function ProvidersPage({
 								<div className="flex min-h-24 items-center justify-center rounded-lg border border-dashed bg-muted/20 px-6 py-5 text-center">
 									<div>
 										<p className="text-sm font-medium text-foreground">
-											No email providers configured
+											{dict?.platform?.noEmailProvidersConfigured ??
+												"No email providers configured"}
 										</p>
 
 										<p className="mt-1 text-xs text-muted-foreground">
-											Add a provider to make its server settings available to
-											this workspace.
+											{dict?.platform?.noEmailProvidersConfiguredDescription ??
+												"Add a provider to make its server settings available to this workspace."}
 										</p>
 									</div>
 								</div>

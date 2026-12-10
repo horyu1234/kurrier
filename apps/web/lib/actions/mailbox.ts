@@ -325,7 +325,7 @@ export async function sendMail(
 	if (!identity) {
 		return {
 			success: false,
-			error: "Identity not found.",
+			error: "mailbox.identityNotFound",
 		};
 	}
 
@@ -372,7 +372,7 @@ export async function sendMail(
 	if (!sentMailbox || !inboxMailbox) {
 		return {
 			success: false,
-			error: "Required mailboxes (inbox and sent) not found for the identity.",
+			error: "mailbox.requiredMailboxesMissing",
 		};
 	}
 
@@ -389,7 +389,7 @@ export async function sendMail(
 	if (toArray(decodedForm.to as any).length === 0) {
 		return {
 			success: false,
-			error: "Please provide at least one recipient in the To field.",
+			error: "mailbox.recipientRequired",
 		};
 	}
 
@@ -402,7 +402,7 @@ export async function sendMail(
 		if (!isSignaturePublicId(signaturePublicId)) {
 			return {
 				success: false,
-				error: "Invalid email signature.",
+				error: "mailbox.invalidSignature",
 			};
 		}
 
@@ -426,7 +426,7 @@ export async function sendMail(
 		if (!signature) {
 			return {
 				success: false,
-				error: "Email signature not found for this identity.",
+				error: "mailbox.signatureNotFound",
 			};
 		}
 
@@ -473,7 +473,7 @@ export async function sendMail(
 		if (!scheduledAt.isValid()) {
 			return {
 				success: false,
-				error: "Invalid scheduled time.",
+				error: "mailbox.invalidScheduledTime",
 			};
 		}
 
@@ -488,7 +488,7 @@ export async function sendMail(
 		if (!parsed.success) {
 			return {
 				success: false,
-				error: "There was an error trying to schedule your mail.",
+				error: "mailbox.scheduleError",
 			};
 		}
 
@@ -507,7 +507,7 @@ export async function sendMail(
 		if (!row?.id || !row.scheduledAt) {
 			return {
 				success: false,
-				error: "Failed to schedule your mail.",
+				error: "mailbox.scheduleFailed",
 			};
 		}
 

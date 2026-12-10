@@ -84,16 +84,18 @@ export default function CustomEmailProviderCard({
 
 	const deleteProvider = () => {
 		modals.openConfirmModal({
-			title: "Remove configured provider",
+			title:
+				dict?.platform?.removeConfiguredProvider ??
+				"Remove configured provider",
 			children: (
 				<p className="text-sm text-muted-foreground">
-					This removes the provider preset only. Existing connected mailboxes
-					will continue to work.
+					{dict?.platform?.removeConfiguredProviderHelp ??
+						"This removes the provider preset only. Existing connected mailboxes will continue to work."}
 				</p>
 			),
 			labels: {
-				confirm: "Remove provider",
-				cancel: "Cancel",
+				confirm: dict?.platform?.removeProvider ?? "Remove provider",
+				cancel: dict?.platform?.cancel ?? "Cancel",
 			},
 			confirmProps: {
 				color: "red",
@@ -173,7 +175,9 @@ export default function CustomEmailProviderCard({
 						color="red"
 						size="xs"
 						className="!min-h-11 xl:!min-h-9"
-						aria-label={`Remove ${provider.name}`}
+						aria-label={(
+							dict?.platform?.removeProviderNamed ?? "Remove {name}"
+						).replace("{name}", provider.name)}
 						onClick={deleteProvider}
 					>
 						<Trash2 className="size-4" />

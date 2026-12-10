@@ -89,7 +89,7 @@ export async function updateIdentityAccess(input: {
 	if (!DISTRIBUTION_CONFIG.features.identityAccessManagement) {
 		return {
 			success: false,
-			error: "Identity access management is disabled.",
+			error: "workspace.identityAccessDisabled",
 		};
 	}
 
@@ -98,7 +98,7 @@ export async function updateIdentityAccess(input: {
 	if (!user) {
 		return {
 			success: false,
-			error: "Not authenticated.",
+			error: "workspace.notAuthenticated",
 		};
 	}
 
@@ -120,7 +120,7 @@ export async function updateIdentityAccess(input: {
 	if (!membership || !["owner", "admin"].includes(membership.role)) {
 		return {
 			success: false,
-			error: "You do not have permission to manage identity access.",
+			error: "workspace.noIdentityAccessPermission",
 		};
 	}
 
@@ -157,7 +157,7 @@ export async function updateIdentityAccess(input: {
 	if (!identity || !workspace) {
 		return {
 			success: false,
-			error: "Identity not found.",
+			error: "workspace.identityNotFound",
 		};
 	}
 
@@ -167,7 +167,7 @@ export async function updateIdentityAccess(input: {
 	) {
 		return {
 			success: false,
-			error: "The default identity must remain available to the workspace.",
+			error: "workspace.defaultIdentityMustBeShared",
 		};
 	}
 
@@ -182,14 +182,14 @@ export async function updateIdentityAccess(input: {
 	) {
 		return {
 			success: false,
-			error: "One or more selected members are invalid.",
+			error: "workspace.invalidMembers",
 		};
 	}
 
 	if (!input.sharedWithWorkspace && requestedMemberIds.length === 0) {
 		return {
 			success: false,
-			error: "Select at least one workspace member.",
+			error: "workspace.selectAtLeastOneMember",
 		};
 	}
 
@@ -314,7 +314,7 @@ export async function updateWorkspace(
 		const theme = ThemeNameSchema.parse(decodedForm.theme);
 
 		if (!name) {
-			return { success: false, error: "Workspace name is required." };
+			return { success: false, error: "workspace.nameRequired" };
 		}
 
 		const workspaceId = await getWorkspaceId();
@@ -329,7 +329,7 @@ export async function updateWorkspace(
 		);
 
 		if (!updated) {
-			return { success: false, error: "Could not update workspace." };
+			return { success: false, error: "workspace.updateFailed" };
 		}
 
 		(await cookies()).set(WORKSPACE_THEME_COOKIE, updated.theme, {
@@ -434,11 +434,11 @@ export async function updateWorkspaceLogo(
 		const file = formData.get("logo");
 
 		if (!user) {
-			return { success: false, error: "Not authenticated." };
+			return { success: false, error: "workspace.notAuthenticated" };
 		}
 
 		if (!(file instanceof File) || file.size === 0) {
-			return { success: false, error: "Select a logo." };
+			return { success: false, error: "workspace.selectLogo" };
 		}
 
 		// if (file.size > 512 * 1024) {
@@ -466,7 +466,7 @@ export async function updateWorkspaceLogo(
 		]);
 
 		if (!member || !["owner", "admin"].includes(member.role) || !workspace) {
-			return { success: false, error: "Not allowed to update workspace logo." };
+			return { success: false, error: "workspace.logoNotAllowed" };
 		}
 
 		const body = Buffer.from(await file.arrayBuffer());
@@ -488,14 +488,14 @@ export async function updateWorkspaceLogo(
 		if (!contentType) {
 			return {
 				success: false,
-				error: "Logo must be a PNG, JPEG, or WebP image.",
+				error: "workspace.logoInvalidType",
 			};
 		}
 
 		const { S3_BUCKET } = getServerEnv();
 
 		if (!S3_BUCKET) {
-			return { success: false, error: "S3 bucket is not configured." };
+			return { success: false, error: "workspace.s3BucketNotConfigured" };
 		}
 
 		const logoKey = `private/workspaces/${workspaceId}/logos/${randomUUID()}`;
@@ -544,7 +544,7 @@ export async function updateWorkspaceLogo(
 
 		revalidatePath("/w/[wPublicId]/dashboard/platform/workspace", "page");
 
-		return { success: true, message: "Workspace logo updated." };
+		return { success: true, message: "workspace.logoUpdated" };
 	});
 }
 
@@ -555,7 +555,7 @@ export async function removeWorkspaceLogo(
 	return handleAction(async () => {
 		const user = await isSignedIn();
 		if (!user) {
-			return { success: false, error: "Not authenticated." };
+			return { success: false, error: "workspace.notAuthenticated" };
 		}
 
 		const workspaceId = await getWorkspaceId();
@@ -584,23 +584,23 @@ export async function removeWorkspaceLogo(
 		if (!member || !["owner", "admin"].includes(member.role)) {
 			return {
 				success: false,
-				error: "You cannot manage this workspace logo.",
+				error: "workspace.cannotManageLogo",
 			};
 		}
 
 		if (!workspace?.logoKey) {
-			return { success: false, error: "This workspace has no logo." };
+			return { success: false, error: "workspace.noLogo" };
 		}
 
 		const logoKey = workspace.logoKey;
 
 		if (!logoKey.startsWith(`private/workspaces/${workspaceId}/logos/`)) {
-			return { success: false, error: "Invalid workspace logo." };
+			return { success: false, error: "workspace.invalidLogo" };
 		}
 
 		const { S3_BUCKET } = getServerEnv();
 		if (!S3_BUCKET) {
-			return { success: false, error: "S3 bucket is not configured." };
+			return { success: false, error: "workspace.s3BucketNotConfigured" };
 		}
 
 		const rls = await rlsClient();
@@ -615,7 +615,7 @@ export async function removeWorkspaceLogo(
 		);
 
 		if (!updated) {
-			return { success: false, error: "Logo changed. Refresh and try again." };
+			return { success: false, error: "workspace.logoChanged" };
 		}
 
 		try {
@@ -631,6 +631,6 @@ export async function removeWorkspaceLogo(
 
 		revalidatePath("/w/[wPublicId]/dashboard/platform/workspace", "page");
 
-		return { success: true, message: "Workspace logo removed." };
+		return { success: true, message: "workspace.logoRemoved" };
 	});
 }

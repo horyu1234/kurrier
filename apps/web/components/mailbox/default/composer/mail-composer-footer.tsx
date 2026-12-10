@@ -120,7 +120,9 @@ export default function MailComposerFooter({
 								type="button"
 								variant="subtle"
 								color="gray"
-								aria-label="Remove attachment"
+								aria-label={
+									dict?.mailbox?.removeAttachment ?? "Remove attachment"
+								}
 								onClick={() => onRemoveUpload(upload.id)}
 							>
 								<X size={16} />
@@ -157,7 +159,7 @@ export default function MailComposerFooter({
 							<ActionIcon
 								type="button"
 								variant="transparent"
-								aria-label="Formatting"
+								aria-label={dict?.mailbox?.formatting ?? "Formatting"}
 							>
 								<Baseline size={18} />
 							</ActionIcon>
@@ -169,7 +171,7 @@ export default function MailComposerFooter({
 									type="button"
 									variant={editor?.isActive("bold") ? "light" : "subtle"}
 									onClick={() => editor?.chain().focus().toggleBold().run()}
-									aria-label="Bold"
+									aria-label={dict?.mailbox?.formatBold ?? "Bold"}
 								>
 									<Bold size={16} />
 								</ActionIcon>
@@ -178,7 +180,7 @@ export default function MailComposerFooter({
 									type="button"
 									variant={editor?.isActive("italic") ? "light" : "subtle"}
 									onClick={() => editor?.chain().focus().toggleItalic().run()}
-									aria-label="Italic"
+									aria-label={dict?.mailbox?.formatItalic ?? "Italic"}
 								>
 									<Italic size={16} />
 								</ActionIcon>
@@ -187,7 +189,9 @@ export default function MailComposerFooter({
 									type="button"
 									variant={editor?.isActive("strike") ? "light" : "subtle"}
 									onClick={() => editor?.chain().focus().toggleStrike().run()}
-									aria-label="Strikethrough"
+									aria-label={
+										dict?.mailbox?.formatStrikethrough ?? "Strikethrough"
+									}
 								>
 									<Strikethrough size={16} />
 								</ActionIcon>
@@ -198,7 +202,7 @@ export default function MailComposerFooter({
 									onClick={() =>
 										editor?.chain().focus().unsetAllMarks().clearNodes().run()
 									}
-									aria-label="Clear formatting"
+									aria-label={dict?.mailbox?.formatClear ?? "Clear formatting"}
 								>
 									<RemoveFormatting size={16} />
 								</ActionIcon>
@@ -211,7 +215,7 @@ export default function MailComposerFooter({
 									onClick={() =>
 										editor?.chain().focus().toggleBulletList().run()
 									}
-									aria-label="Bullet list"
+									aria-label={dict?.mailbox?.formatBulletList ?? "Bullet list"}
 								>
 									<List size={16} />
 								</ActionIcon>
@@ -222,7 +226,9 @@ export default function MailComposerFooter({
 									onClick={() =>
 										editor?.chain().focus().toggleOrderedList().run()
 									}
-									aria-label="Ordered list"
+									aria-label={
+										dict?.mailbox?.formatOrderedList ?? "Ordered list"
+									}
 								>
 									<ListOrdered size={16} />
 								</ActionIcon>
@@ -234,7 +240,7 @@ export default function MailComposerFooter({
 									variant="subtle"
 									disabled={!editor?.can().undo()}
 									onClick={() => editor?.chain().focus().undo().run()}
-									aria-label="Undo"
+									aria-label={dict?.mailbox?.editorUndo ?? "Undo"}
 								>
 									<Undo2 size={16} />
 								</ActionIcon>
@@ -244,7 +250,7 @@ export default function MailComposerFooter({
 									variant="subtle"
 									disabled={!editor?.can().redo()}
 									onClick={() => editor?.chain().focus().redo().run()}
-									aria-label="Redo"
+									aria-label={dict?.mailbox?.editorRedo ?? "Redo"}
 								>
 									<Redo2 size={16} />
 								</ActionIcon>
@@ -255,8 +261,8 @@ export default function MailComposerFooter({
 					<ActionIcon
 						type="button"
 						variant="transparent"
-						aria-label="Attach file"
-						title="Attach file"
+						aria-label={dict?.mailbox?.attachFile ?? "Attach file"}
+						title={dict?.mailbox?.attachFile ?? "Attach file"}
 						onClick={onAttach}
 					>
 						<Paperclip size={18} />
@@ -275,15 +281,19 @@ export default function MailComposerFooter({
 								type="button"
 								variant={signaturePublicId ? "light" : "transparent"}
 								loading={signaturesLoading}
-								aria-label="Choose signature"
-								title="Choose signature"
+								aria-label={
+									dict?.mailbox?.chooseSignature ?? "Choose signature"
+								}
+								title={dict?.mailbox?.chooseSignature ?? "Choose signature"}
 							>
 								<Signature size={18} />
 							</ActionIcon>
 						</Menu.Target>
 
 						<Menu.Dropdown>
-							<Menu.Label>Email signature</Menu.Label>
+							<Menu.Label>
+								{dict?.mailbox?.emailSignature ?? "Email signature"}
+							</Menu.Label>
 
 							<Menu.Item
 								leftSection={
@@ -291,7 +301,7 @@ export default function MailComposerFooter({
 								}
 								onClick={() => onSignatureChange("")}
 							>
-								No signature
+								{dict?.mailbox?.noSignature ?? "No signature"}
 							</Menu.Item>
 
 							{signatures.length > 0 && <Menu.Divider />}
@@ -314,7 +324,10 @@ export default function MailComposerFooter({
 								<>
 									<Menu.Divider />
 
-									<Menu.Item disabled>No signatures available</Menu.Item>
+									<Menu.Item disabled>
+										{dict?.mailbox?.noSignaturesAvailable ??
+											"No signatures available"}
+									</Menu.Item>
 								</>
 							)}
 						</Menu.Dropdown>

@@ -54,9 +54,9 @@ function formatDateLabel(
 	}).format(d.toDate());
 }
 
-function getToLabel(payload: Record<string, any>) {
+function getToLabel(payload: Record<string, any>, noRecipients: string) {
 	const raw = payload?.to;
-	if (!raw) return "No recipients";
+	if (!raw) return noRecipients;
 	if (Array.isArray(raw)) {
 		const parts = raw.filter(Boolean).slice(0, 3).map(String);
 		return parts.join(", ") + (raw.length > 3 ? "…" : "");
@@ -64,8 +64,8 @@ function getToLabel(payload: Record<string, any>) {
 	return String(raw);
 }
 
-function getSubject(payload: Record<string, any>) {
-	return payload?.subject ? String(payload.subject) : "(no subject)";
+function getSubject(payload: Record<string, any>, noSubject: string) {
+	return payload?.subject ? String(payload.subject) : noSubject;
 }
 
 function getPreview(payload: Record<string, any>) {
@@ -94,8 +94,14 @@ function ScheduledListItem({ draft }: { draft: DraftMessageRow }) {
 		draft.scheduledAt ?? draft.updatedAt ?? draft.createdAt ?? Date.now(),
 		dict?.locale,
 	);
-	const toLabel = getToLabel(draft.payload);
-	const subject = getSubject(draft.payload);
+	const toLabel = getToLabel(
+		draft.payload,
+		dict?.mailbox?.noRecipients ?? "No recipients",
+	);
+	const subject = getSubject(
+		draft.payload,
+		dict?.mailbox?.noSubjectLower ?? "(no subject)",
+	);
 	const preview = getPreview(draft.payload);
 	const attachments = hasAttachments(draft.payload);
 
@@ -119,7 +125,10 @@ function ScheduledListItem({ draft }: { draft: DraftMessageRow }) {
 					<div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
 						<Clock className="h-3.5 w-3.5" />
 						<span className="whitespace-nowrap">
-							Scheduled for {scheduledLabel}
+							{(dict?.mailbox?.scheduledFor ?? "Scheduled for {time}").replace(
+								"{time}",
+								scheduledLabel,
+							)}
 						</span>
 					</div>
 				</div>
@@ -132,7 +141,7 @@ function ScheduledListItem({ draft }: { draft: DraftMessageRow }) {
 						size: "sm",
 						variant: "light",
 						children: <Trash size={14} />,
-						title: "Delete",
+						title: dict?.mailbox?.delete ?? "Delete",
 					}}
 				>
 					<input type="hidden" name="draftId" value={draft.id} />
@@ -169,7 +178,9 @@ export default function ScheduledList({
 	return (
 		<div className="rounded-xl border bg-background/50">
 			<div className="flex items-center justify-between px-3 py-2 border-b">
-				<div className="text-sm font-semibold">{title ?? "Scheduled"}</div>
+				<div className="text-sm font-semibold">
+					{title ?? dict?.mailbox?.scheduled ?? "Scheduled"}
+				</div>
 				<div className="text-xs text-muted-foreground">
 					{scheduledDrafts.length}
 				</div>

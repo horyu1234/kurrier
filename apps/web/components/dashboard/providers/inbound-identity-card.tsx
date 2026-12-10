@@ -56,7 +56,8 @@ export default function InboundIdentityCard({
 					toast.error(
 						error ||
 							dict?.platform?.failedToDeleteInboundIdentity ||
-							"Failed to delete inbound identity",
+							(dict?.platform?.inboundDeleteFailed ??
+								"Failed to delete inbound identity"),
 					);
 				}
 			},

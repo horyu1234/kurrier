@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { CSS } from "@dnd-kit/utilities";
 import { useSortable } from "@dnd-kit/sortable";
+import { useEditorDictionary } from "./editor-dictionary";
 
 type SortableBlockProps = {
 	id: string;
@@ -10,6 +11,8 @@ type SortableBlockProps = {
 };
 
 export function SortableBlock({ id, children }: SortableBlockProps) {
+	const editorText = useEditorDictionary();
+
 	const {
 		attributes,
 		listeners,
@@ -32,7 +35,7 @@ export function SortableBlock({ id, children }: SortableBlockProps) {
 		>
 			<button
 				type="button"
-				aria-label="Drag to reorder block"
+				aria-label={editorText?.editorDragToReorder ?? "Drag to reorder block"}
 				className="absolute left-1 top-1/2 z-20 flex h-8 w-6 -translate-y-1/2 cursor-grab items-center justify-center rounded border bg-background text-muted-foreground opacity-0 shadow-sm transition-opacity hover:text-foreground focus:opacity-100 active:cursor-grabbing group-hover:opacity-100"
 				style={{
 					touchAction: "none",

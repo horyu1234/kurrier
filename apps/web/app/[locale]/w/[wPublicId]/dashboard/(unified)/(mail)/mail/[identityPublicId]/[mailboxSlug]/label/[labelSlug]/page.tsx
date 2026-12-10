@@ -10,15 +10,22 @@ import { IconLabelFilled } from "@tabler/icons-react";
 import { PAGE_SIZE } from "@common/mail-client";
 import { getWorkspacePublicId } from "@/lib/actions/clients";
 import WebmailListLabelSearch from "@/components/mailbox/default/webmail-list-label-search";
+import { getDictionary, type Locale } from "@/lib/dictionaries";
 
 export default async function LabelPage({
 	params,
 	searchParams,
 }: {
-	params: { mailboxSlug: string; identityPublicId: string; labelSlug: string };
+	params: {
+		mailboxSlug: string;
+		identityPublicId: string;
+		labelSlug: string;
+		locale: Locale;
+	};
 	searchParams: Record<string, string | string[] | undefined>;
 }) {
-	const { identityPublicId, mailboxSlug, labelSlug } = await params;
+	const { identityPublicId, mailboxSlug, labelSlug, locale } = await params;
+	const dict = await getDictionary(locale);
 	const resolvedSearchParams = await searchParams;
 	const publicConfig = await getPublicEnv();
 	const page = Math.max(
@@ -51,7 +58,7 @@ export default async function LabelPage({
 		<div className="flex flex-1 flex-col gap-4 p-4 mb-12">
 			<header className="flex items-center justify-between">
 				<div className="text-sm text-muted-foreground flex items-center gap-2">
-					Label:
+					{dict.mailbox.labelPrefix}
 					<IconLabelFilled size={24} color={String(label?.colorBg)} />
 					<span className="font-semibold">{label?.name ?? labelSlug}</span>
 				</div>

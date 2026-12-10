@@ -190,7 +190,11 @@ export default function DriveEntryOptions({
 			<div className="absolute right-3 top-3 z-10">
 				<Menu shadow="md" width={180} position="bottom-end">
 					<Menu.Target>
-						<ActionIcon variant="subtle" color="gray" aria-label="File options">
+						<ActionIcon
+							variant="subtle"
+							color="gray"
+							aria-label={dict?.drive?.fileOptions ?? "File options"}
+						>
 							<X className="sr-only" />
 							<MoreVerticalIcon />
 						</ActionIcon>

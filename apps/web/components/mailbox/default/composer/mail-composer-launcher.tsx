@@ -4,6 +4,7 @@ import * as React from "react";
 import { Minus, PenLine, X } from "lucide-react";
 import { useParams } from "next/navigation";
 
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
 import { Button } from "@/components/ui/button";
 import MailComposer from "./mail-composer";
 
@@ -20,6 +21,7 @@ export default function MailComposerLauncher({
 }: MailComposerLauncherProps) {
 	const params = useParams();
 
+	const dict = useOptionalDictionary();
 	const [open, setOpen] = React.useState(false);
 	const [minimized, setMinimized] = React.useState(false);
 
@@ -59,7 +61,7 @@ export default function MailComposerLauncher({
 				className="w-full justify-start gap-2"
 			>
 				<PenLine size={16} />
-				Compose
+				{dict?.mailbox?.compose ?? "Compose"}
 			</Button>
 
 			{open && (
@@ -78,7 +80,9 @@ export default function MailComposerLauncher({
 						].join(" ")}
 						onClick={minimized ? handleRestore : undefined}
 					>
-						<div className="text-sm font-medium">New message</div>
+						<div className="text-sm font-medium">
+							{dict?.mailbox?.newMessage ?? "New message"}
+						</div>
 
 						<div
 							className="flex items-center gap-1"
@@ -91,7 +95,9 @@ export default function MailComposerLauncher({
 									size="icon"
 									className="h-7 w-7"
 									onClick={handleMinimize}
-									aria-label="Minimize composer"
+									aria-label={
+										dict?.mailbox?.minimizeComposer ?? "Minimize composer"
+									}
 								>
 									<Minus size={16} />
 								</Button>
@@ -103,7 +109,7 @@ export default function MailComposerLauncher({
 								size="icon"
 								className="h-7 w-7"
 								onClick={handleClose}
-								aria-label="Close composer"
+								aria-label={dict?.mailbox?.closeComposer ?? "Close composer"}
 							>
 								<X size={16} />
 							</Button>

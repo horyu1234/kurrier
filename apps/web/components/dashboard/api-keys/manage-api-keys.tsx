@@ -195,7 +195,8 @@ export default function ManageApiKeys({
 						</CardTitle>
 
 						<p className="mt-1 text-sm text-muted-foreground">
-							Create a key for applications and server-to-server access.
+							{dict?.platform?.apiKeysCreateDescription ??
+								"Create a key for applications and server-to-server access."}
 						</p>
 					</div>
 				</CardHeader>
@@ -224,7 +225,8 @@ export default function ManageApiKeys({
 						</CardTitle>
 
 						<p className="mt-1 text-sm text-muted-foreground">
-							Keys currently available to this workspace.
+							{dict?.platform?.apiKeysListDescription ??
+								"Keys currently available to this workspace."}
 						</p>
 					</div>
 

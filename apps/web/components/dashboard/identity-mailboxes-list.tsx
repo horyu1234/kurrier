@@ -29,6 +29,7 @@ import { Suspense, use, useEffect } from "react";
 import AddNewFolder from "@/components/mailbox/default/add-new-folder";
 import DeleteMailboxFolder from "@/components/mailbox/default/delete-folder";
 import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
+import { getMailboxTitle } from "@/lib/mailbox-title";
 import type {
 	FetchIdentityMailboxListResult,
 	FetchMailboxUnreadCountsResult,
@@ -55,17 +56,6 @@ const ICON: Record<MailboxKind, React.ElementType> = {
 	trash: Trash2,
 	outbox: Send,
 	custom: Folder,
-};
-
-const TITLE: Record<MailboxKind, string> = {
-	inbox: "Inbox",
-	sent: "Sent",
-	drafts: "Drafts",
-	archive: "Archive",
-	spam: "Spam",
-	trash: "Trash",
-	outbox: "Outbox",
-	custom: "Mailbox",
 };
 
 type TreeMailbox = {
@@ -133,6 +123,7 @@ function IdentityExtraCounts({
 	workspacePublicId: string | undefined;
 	currentSlug: string;
 }) {
+	const dict = useOptionalDictionary();
 	const scheduledDrafts = use(scheduledDraftsPromise);
 	const { threads: snoozedThreads } = use(snoozedThreadsPromise);
 
@@ -157,7 +148,9 @@ function IdentityExtraCounts({
 				>
 					<IconMailFast size={22} />
 					<span className="font-normal text-sm">
-						Scheduled ({scheduledCount})
+						{(
+							dict?.mailbox?.scheduledWithCount ?? "Scheduled ({count})"
+						).replace("{count}", String(scheduledCount))}
 					</span>
 				</Link>
 			)}
@@ -172,7 +165,12 @@ function IdentityExtraCounts({
 					} flex justify-start gap-1 w-full p-1.5 items-center`}
 				>
 					<Clock4 size={16} />
-					<span className="font-normal text-sm">Snoozed ({snoozedCount})</span>
+					<span className="font-normal text-sm">
+						{(dict?.mailbox?.snoozedWithCount ?? "Snoozed ({count})").replace(
+							"{count}",
+							String(snoozedCount),
+						)}
+					</span>
 				</Link>
 			)}
 		</>
@@ -226,8 +224,7 @@ export default function IdentityMailboxesList({
 	}) => {
 		const Icon = ICON[m.kind] ?? Folder;
 		const slug = m.slug ?? "inbox";
-		const itemLabel =
-			m.kind === "custom" ? (m.name ?? "Mailbox") : TITLE[m.kind];
+		const itemLabel = getMailboxTitle(m, dict?.mailbox);
 		const href = `/w/${workspacePublicId}/dashboard/mail/${identityPublicId}/${slug}`;
 
 		const isActive =
@@ -245,7 +242,11 @@ export default function IdentityMailboxesList({
 							type="button"
 							onClick={() => setOpen((v) => !v)}
 							className="flex size-6 shrink-0 items-center justify-center rounded hover:bg-sidebar-accent/60"
-							aria-label={open ? "Collapse" : "Expand"}
+							aria-label={
+								open
+									? (dict?.mailbox?.collapse ?? "Collapse")
+									: (dict?.mailbox?.expand ?? "Expand")
+							}
 						>
 							{open ? (
 								<ChevronDown className="h-3.5 w-3.5" />
@@ -292,7 +293,9 @@ export default function IdentityMailboxesList({
 											"mt-1 flex size-7 shrink-0 items-center justify-center rounded transition",
 											"hover:bg-sidebar-accent/60",
 										)}
-										aria-label={`Actions for ${m.name ?? "folder"}`}
+										aria-label={(
+											dict?.mailbox?.folderActions ?? "Actions for {name}"
+										).replace("{name}", itemLabel)}
 									>
 										<MoreVertical className="h-4 w-4" />
 									</button>

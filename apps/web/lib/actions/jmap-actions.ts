@@ -456,7 +456,7 @@ export async function updateJmapToken(
 
 		return {
 			success: true,
-			message: "JMAP token updated",
+			message: "dashboard.jmapTokenUpdated",
 		};
 	});
 }

@@ -195,8 +195,12 @@ export function AppSidebar({ ...props }: UnifiedSidebarProps) {
 						<Button variant="ghost" size="icon" asChild>
 							<Link
 								href={`/w/${workspacePublicId}/dashboard/platform/workspace`}
-								aria-label="Workspace settings"
-								title="Workspace settings"
+								aria-label={
+									dict?.platform?.workspaceSettings ?? "Workspace settings"
+								}
+								title={
+									dict?.platform?.workspaceSettings ?? "Workspace settings"
+								}
 								onClick={() => setOpenMobile(false)}
 							>
 								<Settings2 className="size-5" />

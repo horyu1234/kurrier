@@ -34,13 +34,19 @@ const InspectorBar = dynamic(
 	() => import("@/components/dashboard/inspector/inspector-bar"),
 	{
 		ssr: true,
-		loading: () => (
-			<div className="my-5 rounded-xl border bg-card p-6 text-sm text-muted-foreground">
-				Loading message inspector…
-			</div>
-		),
+		loading: () => <InspectorLoading />,
 	},
 );
+
+function InspectorLoading() {
+	const dict = useOptionalI18n()?.dict;
+
+	return (
+		<div className="my-5 rounded-xl border bg-card p-6 text-sm text-muted-foreground">
+			{dict?.mailbox?.loadingMessageInspector ?? "Loading message inspector…"}
+		</div>
+	);
+}
 
 export type MessageAttachmentWithUrl = MessageAttachmentEntity & {
 	signedUrl: string;

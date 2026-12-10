@@ -330,7 +330,7 @@ export async function createEmailSignatureAction(
 
 		return {
 			success: true,
-			message: "Email signature created",
+			message: "mailbox.signatureCreated",
 			data: signature,
 		};
 	});
@@ -354,7 +354,7 @@ export async function updateEmailSignatureAction(
 
 		return {
 			success: true,
-			message: "Email signature saved",
+			message: "mailbox.signatureSaved",
 			data: signature,
 		};
 	});
@@ -388,7 +388,7 @@ export async function deleteEmailSignatureAction(
 
 		return {
 			success: true,
-			message: "Email signature deleted",
+			message: "mailbox.signatureDeleted",
 			data: deleted,
 		};
 	});

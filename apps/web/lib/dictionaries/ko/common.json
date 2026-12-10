@@ -22,5 +22,8 @@
 	"switchToLightMode": "라이트 모드로 전환",
 	"switchToDarkMode": "다크 모드로 전환",
 	"switchToThemePrefix": "",
-	"switchToThemeSuffix": " 테마로 전환"
+	"switchToThemeSuffix": " 테마로 전환",
+	"toggle": "펼치기/접기",
+	"submit": "제출",
+	"errorPrefix": "오류:"
 }

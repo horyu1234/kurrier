@@ -71,5 +71,10 @@
 	"shareLinkExpires": "만료:",
 	"revokeShareLink": "링크 취소",
 	"revokeShareLinkConfirm": "이 공유 링크를 취소하시겠습니까?",
-	"downloadFailed": "다운로드하지 못했습니다"
+	"downloadFailed": "다운로드하지 못했습니다",
+	"previewNotAvailable": "이 파일은 미리 볼 수 없습니다.",
+	"previewOpenFailed": "미리보기를 열지 못했습니다.",
+	"fileOptions": "파일 옵션",
+	"cancelUpload": "업로드 취소",
+	"previewItem": "{name} 미리보기"
 }

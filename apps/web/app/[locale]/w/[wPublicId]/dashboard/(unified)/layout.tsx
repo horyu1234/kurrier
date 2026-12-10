@@ -6,11 +6,20 @@ import { fetchWorkspace } from "@/lib/actions/workspace";
 import { access } from "@/lib/actions/shared";
 import { ThemeNameSchema } from "@schema/types/themes";
 import Loading from "@/app/loading";
+import { getDictionary, type Locale } from "@/lib/dictionaries";
 
-async function WorkspaceDashboard({ children }: { children: React.ReactNode }) {
+async function WorkspaceDashboard({
+	children,
+	params,
+}: {
+	children: React.ReactNode;
+	params: Promise<{ locale: Locale }>;
+}) {
 	await connection();
 
 	const { canSyncMail, reason } = await access("canSyncMail");
+	const { locale } = await params;
+	const dict = !canSyncMail ? await getDictionary(locale) : null;
 	const workspace = await fetchWorkspace();
 	const theme = ThemeNameSchema.catch("indigo").parse(workspace?.theme);
 
@@ -26,10 +35,12 @@ async function WorkspaceDashboard({ children }: { children: React.ReactNode }) {
 					role="alert"
 					className="fixed bottom-12 left-16 z-50 w-[calc(100vw-2rem)] max-w-md rounded-xl border border-amber-500/30 bg-amber-50 p-4 text-sm text-amber-950 shadow-lg dark:bg-amber-950 dark:text-amber-100"
 				>
-					<div className="font-semibold">Mail synchronization paused</div>
+					<div className="font-semibold">{dict?.mailbox.syncPaused}</div>
 					<p className="mt-1">
-						{reason}. Update your billing or free up storage to resume
-						synchronization.
+						{dict?.mailbox.syncPausedDescription.replace(
+							"{reason}",
+							String(reason ?? ""),
+						)}
 					</p>
 				</div>
 			)}
@@ -41,12 +52,14 @@ async function WorkspaceDashboard({ children }: { children: React.ReactNode }) {
 
 export default function DashboardLayout({
 	children,
+	params,
 }: {
 	children: React.ReactNode;
+	params: Promise<{ locale: Locale }>;
 }) {
 	return (
 		<Suspense fallback={<Loading />}>
-			<WorkspaceDashboard>{children}</WorkspaceDashboard>
+			<WorkspaceDashboard params={params}>{children}</WorkspaceDashboard>
 		</Suspense>
 	);
 }

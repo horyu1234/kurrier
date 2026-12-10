@@ -110,6 +110,7 @@ type MailComposerProps = {
 };
 
 import { renderEmailFragment } from "@email-editor";
+import { resolveDictMessage } from "@/lib/resolve-dict-message";
 
 export default function MailComposer({
 	message = null,
@@ -251,7 +252,8 @@ export default function MailComposer({
 					description:
 						error instanceof Error
 							? error.message
-							: "Failed to load signatures",
+							: (dict?.mailbox?.failedToLoadSignatures ??
+								"Failed to load signatures"),
 				});
 			} finally {
 				if (!cancelled) {
@@ -270,7 +272,7 @@ export default function MailComposer({
 	useEffect(() => {
 		if (formState.error) {
 			toast.error(dict?.common?.error ?? "Error", {
-				description: formState.error,
+				description: resolveDictMessage(dict?.actions, String(formState.error)),
 			});
 
 			return;

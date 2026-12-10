@@ -1,6 +1,7 @@
 "use client";
 
 import type { ImageBlock } from "../types";
+import { useEditorDictionary } from "./editor-dictionary";
 
 type ImageBlockEditorProps = {
 	block: ImageBlock;
@@ -13,6 +14,8 @@ export function ImageBlockEditor({
 	selected,
 	onSelect,
 }: ImageBlockEditorProps) {
+	const editorText = useEditorDictionary();
+
 	const { styles } = block;
 
 	const justifyContent = {
@@ -49,7 +52,7 @@ export function ImageBlockEditor({
 					className="flex h-40 w-full items-center justify-center rounded-md border border-dashed text-sm text-muted-foreground"
 					style={{ maxWidth: styles.width }}
 				>
-					Add an image URL
+					{editorText?.editorAddImageUrl ?? "Add an image URL"}
 				</div>
 			)}
 		</div>

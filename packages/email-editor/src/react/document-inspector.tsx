@@ -1,6 +1,7 @@
 "use client";
 
 import type { EmailDocumentSettings } from "../types";
+import { useEditorDictionary } from "./editor-dictionary";
 
 type DocumentInspectorProps = {
 	settings: EmailDocumentSettings;
@@ -16,6 +17,8 @@ export function DocumentInspector({
 	settings,
 	onChange,
 }: DocumentInspectorProps) {
+	const editorText = useEditorDictionary();
+
 	const update = (changes: Partial<EmailDocumentSettings>) => {
 		onChange({
 			...settings,
@@ -26,12 +29,14 @@ export function DocumentInspector({
 	return (
 		<aside className="h-full overflow-y-auto border-l bg-background">
 			<div className="border-b p-4">
-				<p className="text-sm font-semibold">Email settings</p>
+				<p className="text-sm font-semibold">
+					{editorText?.editorEmailSettings ?? "Email settings"}
+				</p>
 			</div>
 
 			<div className="grid gap-5 p-4">
 				<label className={labelClass}>
-					<span>Content width</span>
+					<span>{editorText?.editorContentWidth ?? "Content width"}</span>
 
 					<input
 						type="number"
@@ -50,13 +55,13 @@ export function DocumentInspector({
 				</label>
 
 				<ColorField
-					label="Email background"
+					label={editorText?.editorEmailBackground ?? "Email background"}
 					value={settings.backgroundColor}
 					onChange={(backgroundColor) => update({ backgroundColor })}
 				/>
 
 				<ColorField
-					label="Content background"
+					label={editorText?.editorContentBackground ?? "Content background"}
 					value={settings.contentBackgroundColor}
 					onChange={(contentBackgroundColor) =>
 						update({
@@ -66,13 +71,13 @@ export function DocumentInspector({
 				/>
 
 				<ColorField
-					label="Default text colour"
+					label={editorText?.editorDefaultTextColour ?? "Default text colour"}
 					value={settings.textColor}
 					onChange={(textColor) => update({ textColor })}
 				/>
 
 				<label className={labelClass}>
-					<span>Font family</span>
+					<span>{editorText?.editorFontFamily ?? "Font family"}</span>
 
 					<select
 						className={inputClass}

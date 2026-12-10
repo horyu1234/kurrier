@@ -52,6 +52,7 @@ import {
 import AddVirtualEmailIdentityForm from "@/components/dashboard/identities/add-virtual-email-identity-form";
 import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
 import ManageIdentityAccess from "@/components/dashboard/identities/manage-identity-access";
+import { resolveDictMessage } from "@/lib/resolve-dict-message";
 
 type Dict = ReturnType<typeof useOptionalDictionary>;
 
@@ -161,13 +162,9 @@ export default function MailIdentities({
 		setSendingEmailId(userIdentity.identities.id);
 		const res = await testSendingEmail(userIdentity, decryptedSecrets);
 		if (res.success) {
-			toast.success(res.message, {
-				description: res.message,
-			});
+			toast.success(resolveDictMessage(dict?.actions, String(res.message)));
 		} else {
-			toast.error(res.error, {
-				description: res.message,
-			});
+			toast.error(resolveDictMessage(dict?.actions, String(res.error)));
 		}
 		// setSendTesting(false);
 		setSendingEmailId(null);
@@ -306,7 +303,7 @@ export default function MailIdentities({
 				const res = await deleteEmailIdentity(userIdentity);
 
 				if (res.success) {
-					toast.success(res.message);
+					toast.success(resolveDictMessage(dict?.actions, String(res.message)));
 
 					modals.updateModal({
 						modalId,

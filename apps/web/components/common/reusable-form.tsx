@@ -44,7 +44,6 @@ export function ReusableForm({
 	onSuccess,
 	notify = { kind: "alert" },
 	submitButtonProps = {
-		submitLabel: "Submit",
 		wrapperClasses: "mt-8",
 		fullWidth: true,
 	},
@@ -97,7 +96,7 @@ export function ReusableForm({
 			{...(submitButtonProps?.buttonProps || {})}
 		>
 			<div className="flex items-center justify-center gap-2.5">
-				{submitButtonProps?.submitLabel ?? "Submit"}
+				{submitButtonProps?.submitLabel ?? dict?.common?.submit ?? "Submit"}
 			</div>
 		</MantineButton>
 	);
@@ -141,7 +140,9 @@ export function ReusableForm({
 
 			{notifyKind === "alert" && error && (
 				<Alert color="red" variant="light" className="mt-3 -mb-4">
-					<span className={`${errorClasses} text-sm`}>Error: {error}</span>
+					<span className={`${errorClasses} text-sm`}>
+						{dict?.common?.errorPrefix ?? "Error:"} {error}
+					</span>
 				</Alert>
 			)}
 

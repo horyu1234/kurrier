@@ -4,6 +4,8 @@ import { useParams } from "next/navigation";
 import { use } from "react";
 import MailListHeader from "@/components/mailbox/default/mail-list-header";
 import WebmailListItem from "@/components/mailbox/default/webmail-list-item";
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
+import { getMailboxTitle } from "@/lib/mailbox-title";
 import { DynamicContextProvider } from "@/hooks/use-dynamic-context";
 import type {
 	FetchLabelsResult,
@@ -42,6 +44,10 @@ export default function WebmailList({
 	const { mailboxSync, activeMailbox } = use(fetchMailboxPromise);
 	const identityMailboxes = use(identityMailboxesPromise);
 	const params = useParams();
+	const dict = useOptionalDictionary();
+	const [emptyBefore, emptyAfter = ""] = (
+		dict?.mailbox?.noMessagesIn ?? "No messages in {name}"
+	).split("{name}");
 
 	return (
 		<div className={params?.threadId ? "hidden" : "min-w-0"}>
@@ -54,8 +60,11 @@ export default function WebmailList({
 			>
 				{mailboxThreads.length === 0 ? (
 					<div className="p-4 text-center text-base text-muted-foreground">
-						No messages in{" "}
-						<span className={"lowercase"}>{activeMailbox.name}</span>
+						{emptyBefore}
+						<span className={"lowercase"}>
+							{getMailboxTitle(activeMailbox, dict?.mailbox)}
+						</span>
+						{emptyAfter}
 					</div>
 				) : (
 					<div className="min-w-0 overflow-hidden rounded-xl border bg-background/50">

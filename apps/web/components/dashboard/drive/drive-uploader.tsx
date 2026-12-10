@@ -420,7 +420,7 @@ const DriveUploader = forwardRef<DriveUploaderHandle, DriveUploaderProps>(
 									<ActionIcon
 										size="sm"
 										variant="subtle"
-										aria-label="Cancel upload"
+										aria-label={dict?.drive?.cancelUpload ?? "Cancel upload"}
 										onClick={() => cancel(item.id)}
 									>
 										<X size={14} />

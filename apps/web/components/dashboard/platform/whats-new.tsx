@@ -4,6 +4,7 @@ import type { KurrierRelease, ReleaseTranslations } from "@/lib/releases";
 import { useState } from "react";
 import { ArrowRight, Bell, Check, Sparkles, X } from "lucide-react";
 import Link from "next/link";
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
 
 export default function WhatsNew({
 	latestRelease,
@@ -12,6 +13,8 @@ export default function WhatsNew({
 	latestRelease: KurrierRelease;
 	translations: ReleaseTranslations;
 }) {
+	const dict = useOptionalDictionary();
+
 	const [expanded, setExpanded] = useState(true);
 
 	const releaseTranslations = translations.releases[latestRelease.id];
@@ -125,7 +128,7 @@ export default function WhatsNew({
 												href={feature.href}
 												className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary"
 											>
-												Learn more
+												{dict?.platform?.learnMore ?? "Learn more"}
 												<ArrowRight className="size-3" />
 											</Link>
 										) : null}

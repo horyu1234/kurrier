@@ -1,15 +1,19 @@
 import { DISTRIBUTION_CONFIG } from "@distribution/config";
 import { getPublicEnv } from "@schema";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import * as React from "react";
 import KurrierLogo from "@/components/common/kurrier-logo";
+import { getDictionary } from "@/lib/dictionaries";
 
 export async function RootPage() {
 	const locale = DISTRIBUTION_CONFIG.defaultLocale;
 	// Read DISABLE_SIGNUP at request time, not when the page is prerendered.
 	await connection();
 	const { DISABLE_SIGNUP } = getPublicEnv();
+	const cookieStore = await cookies();
+	const dict = await getDictionary(cookieStore.get("locale")?.value ?? locale);
 
 	return (
 		<div className="bg-muted flex min-h-svh items-center justify-center p-6">
@@ -23,10 +27,12 @@ export async function RootPage() {
 					</div>
 
 					<div className="mb-8 text-center">
-						<h1 className="text-xl font-semibold">Welcome to Kurrier</h1>
+						<h1 className="text-xl font-semibold">
+							{dict.auth.welcomeToKurrier}
+						</h1>
 
 						<p className="text-muted-foreground mt-2 text-sm">
-							Your open source email workspace.
+							{dict.auth.rootTagline}
 						</p>
 					</div>
 
@@ -35,7 +41,7 @@ export async function RootPage() {
 							href={`/${locale}/auth/login`}
 							className="bg-primary text-primary-foreground hover:bg-primary/90 flex h-10 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors"
 						>
-							Log in
+							{dict.auth.logIn}
 						</Link>
 
 						{!DISABLE_SIGNUP && (
@@ -43,14 +49,14 @@ export async function RootPage() {
 								href={`/${locale}/auth/signup`}
 								className="hover:bg-accent hover:text-accent-foreground flex h-10 items-center justify-center rounded-md border bg-background px-4 text-sm font-medium transition-colors"
 							>
-								Create an account
+								{dict.auth.createAccount}
 							</Link>
 						)}
 					</div>
 				</div>
 
 				<p className="text-muted-foreground mt-6 text-center text-xs">
-					Open source email, calendar, contacts and files.
+					{dict.auth.rootFooter}
 				</p>
 			</div>
 		</div>

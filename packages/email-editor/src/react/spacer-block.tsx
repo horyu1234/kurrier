@@ -1,6 +1,7 @@
 "use client";
 
 import type { SpacerBlock } from "../types";
+import { useEditorDictionary } from "./editor-dictionary";
 
 type SpacerBlockEditorProps = {
 	block: SpacerBlock;
@@ -13,6 +14,7 @@ export function SpacerBlockEditor({
 	selected,
 	onSelect,
 }: SpacerBlockEditorProps) {
+	const editorText = useEditorDictionary();
 	const height = Math.max(4, block.height);
 
 	return (
@@ -29,7 +31,11 @@ export function SpacerBlockEditor({
 			}}
 			onClick={onSelect}
 		>
-			{selected && `Spacer · ${height}px`}
+			{selected &&
+				(editorText?.editorSpacerHeight ?? "Spacer · {height}px").replace(
+					"{height}",
+					String(height),
+				)}
 		</div>
 	);
 }

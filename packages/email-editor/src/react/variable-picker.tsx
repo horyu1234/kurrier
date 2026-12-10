@@ -3,6 +3,7 @@
 import type { Editor } from "@tiptap/react";
 
 import type { EmailEditorVariable } from "../types";
+import { useEditorDictionary } from "./editor-dictionary";
 
 type VariablePickerProps = {
 	editor: Editor | null;
@@ -10,13 +11,15 @@ type VariablePickerProps = {
 };
 
 export function VariablePicker({ editor, variables }: VariablePickerProps) {
+	const editorText = useEditorDictionary();
+
 	if (variables.length === 0) {
 		return null;
 	}
 
 	return (
 		<select
-			aria-label="Insert variable"
+			aria-label={editorText?.editorInsertVariable ?? "Insert variable"}
 			className="h-8 rounded-md border bg-background px-2 text-sm disabled:opacity-50"
 			value=""
 			disabled={!editor}
@@ -30,7 +33,9 @@ export function VariablePicker({ editor, variables }: VariablePickerProps) {
 				editor.chain().focus().insertContent(`{{${key}}}`).run();
 			}}
 		>
-			<option value="">Insert variable</option>
+			<option value="">
+				{editorText?.editorInsertVariable ?? "Insert variable"}
+			</option>
 
 			{variables.map((variable) => (
 				<option key={variable.key} value={variable.key}>

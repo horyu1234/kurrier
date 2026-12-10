@@ -42,8 +42,7 @@ async function LoginContent({ params, searchParams }: LoginPageProps) {
 				{showSignupDisabledMessage && (
 					<div className="rounded-md border border-yellow-200 bg-yellow-50 p-3">
 						<p className="text-sm text-yellow-800">
-							User registration is currently disabled. Please contact your
-							administrator for access.
+							{dict.auth.signupDisabledMessage}
 						</p>
 					</div>
 				)}

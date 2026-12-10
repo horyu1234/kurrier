@@ -21,9 +21,9 @@ const COPY: Record<Locale, { title: string; body: string; back: string }> = {
 		back: "Voltar ao Kurrier",
 	},
 	ko: {
-		title: "Page not found",
-		body: "The page you're looking for doesn't exist or may have been moved.",
-		back: "Back to Kurrier",
+		title: "페이지를 찾을 수 없습니다",
+		body: "찾으시는 페이지가 없거나 다른 곳으로 옮겨졌을 수 있습니다.",
+		back: "Kurrier로 돌아가기",
 	},
 	pl: {
 		title: "Nie znaleziono strony",

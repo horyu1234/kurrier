@@ -168,7 +168,7 @@ export function SignupForm({
 									<Input
 										id="workspaceName"
 										name="workspaceName"
-										placeholder="Default Workspace"
+										placeholder={dict.auth.defaultWorkspacePlaceholder}
 										required
 									/>
 								</div>

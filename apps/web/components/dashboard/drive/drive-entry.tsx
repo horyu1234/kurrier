@@ -63,13 +63,18 @@ function DriveTile({ entry, view = "grid" }: DriveEntryProps) {
 			const result = await getDrivePreviewUrl(entry.id);
 
 			if (!result) {
-				toast.info("Preview is not available for this file.");
+				toast.info(
+					dict?.drive?.previewNotAvailable ??
+						"Preview is not available for this file.",
+				);
 				return;
 			}
 
 			setPreview(result);
 		} catch {
-			toast.error("Could not open the preview.");
+			toast.error(
+				dict?.drive?.previewOpenFailed ?? "Could not open the preview.",
+			);
 		} finally {
 			setPreviewLoading(false);
 		}
@@ -92,7 +97,9 @@ function DriveTile({ entry, view = "grid" }: DriveEntryProps) {
 							type="button"
 							onClick={openPreview}
 							disabled={previewLoading}
-							aria-label={`Preview ${prettyName}`}
+							aria-label={(
+								dict?.drive?.previewItem ?? "Preview {name}"
+							).replace("{name}", prettyName)}
 							className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground hover:text-foreground disabled:opacity-50"
 						>
 							<Icon className="size-5" />
@@ -161,7 +168,9 @@ function DriveTile({ entry, view = "grid" }: DriveEntryProps) {
 									type="button"
 									onClick={openPreview}
 									disabled={previewLoading}
-									aria-label={`Preview ${prettyName}`}
+									aria-label={(
+										dict?.drive?.previewItem ?? "Preview {name}"
+									).replace("{name}", prettyName)}
 									className="pointer-events-auto flex size-14 items-center justify-center rounded-xl border bg-background text-muted-foreground hover:text-foreground disabled:opacity-50 sm:size-16"
 								>
 									<Icon className="size-7 sm:size-8" />

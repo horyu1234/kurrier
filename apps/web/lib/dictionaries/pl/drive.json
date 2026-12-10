@@ -71,5 +71,10 @@
 	"shareLinkExpires": "Wygasa:",
 	"revokeShareLink": "Unieważnij link",
 	"revokeShareLinkConfirm": "Unieważnić ten link do udostępniania?",
-	"downloadFailed": "Pobieranie nie powiodło się"
+	"downloadFailed": "Pobieranie nie powiodło się",
+	"previewNotAvailable": "Preview is not available for this file.",
+	"previewOpenFailed": "Could not open the preview.",
+	"fileOptions": "File options",
+	"cancelUpload": "Cancel upload",
+	"previewItem": "Preview {name}"
 }

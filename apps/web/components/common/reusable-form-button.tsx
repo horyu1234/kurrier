@@ -36,7 +36,7 @@ export function ReusableFormButton({
 	actionIconProps = {},
 	formWrapperClasses = "",
 	actionIcon = false,
-	label = "Submit",
+	label,
 	formKey,
 	onSuccess,
 	notify = { kind: "alert" },
@@ -124,7 +124,7 @@ export function ReusableFormButton({
 					disabled={isPending}
 					aria-busy={isPending}
 				>
-					{label}
+					{label ?? dict?.common?.submit ?? "Submit"}
 				</MantineButton>
 			)}
 		</Form>

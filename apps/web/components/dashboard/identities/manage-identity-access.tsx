@@ -19,6 +19,8 @@ import {
 	type FetchWorkspaceMembersResult,
 	updateIdentityAccess,
 } from "@/lib/actions/workspace";
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
+import { resolveDictMessage } from "@/lib/resolve-dict-message";
 
 type AccessMode = "workspace" | "selected";
 
@@ -35,6 +37,11 @@ export default function ManageIdentityAccess({
 	workspaceUserIdentities: FetchAdminWorkspaceIdentitiesResult;
 	canManage: boolean;
 }) {
+	const dict = useOptionalDictionary();
+	const [chooseBefore, chooseAfter = ""] = (
+		dict?.platform?.chooseWhoCanAccessFor ?? "Choose who can access {name}."
+	).split("{name}");
+
 	const router = useRouter();
 	const features = useSiteFeatures();
 	const isDefault = workspace.defaultIdentityId === identity.id;
@@ -108,21 +115,28 @@ export default function ManageIdentityAccess({
 		setSaving(false);
 
 		if (!result.success) {
-			toast.error(result.error);
+			toast.error(resolveDictMessage(dict?.actions, String(result.error)));
 			return;
 		}
 
-		toast.success("Identity access updated");
+		toast.success(
+			dict?.platform?.identityAccessUpdated ?? "Identity access updated",
+		);
 		setOpened(false);
 		router.refresh();
 	};
 
 	return (
 		<>
-			<Tooltip label="Manage access" withArrow>
+			<Tooltip
+				label={dict?.platform?.manageAccess ?? "Manage access"}
+				withArrow
+			>
 				<ActionIcon
 					variant="default"
-					aria-label="Manage identity access"
+					aria-label={
+						dict?.platform?.manageIdentityAccess ?? "Manage identity access"
+					}
 					onClick={openModal}
 				>
 					<Settings2 className="size-4" />
@@ -132,16 +146,16 @@ export default function ManageIdentityAccess({
 			<Modal
 				opened={opened}
 				onClose={() => setOpened(false)}
-				title="Manage identity access"
+				title={dict?.platform?.manageIdentityAccess ?? "Manage identity access"}
 				centered
 			>
 				<div className="flex flex-col gap-4">
 					<p className="text-sm text-muted-foreground">
-						Choose who can access{" "}
+						{chooseBefore}
 						<span className="font-medium text-foreground">
 							{identity.value}
 						</span>
-						.
+						{chooseAfter}
 					</p>
 
 					<Radio.Group
@@ -149,10 +163,19 @@ export default function ManageIdentityAccess({
 						onChange={(value) => setMode(value as AccessMode)}
 					>
 						<div className="flex flex-col gap-3">
-							<Radio value="workspace" label="Everyone in this workspace" />
+							<Radio
+								value="workspace"
+								label={
+									dict?.platform?.everyoneInWorkspace ??
+									"Everyone in this workspace"
+								}
+							/>
 							<Radio
 								value="selected"
-								label="Selected workspace members"
+								label={
+									dict?.platform?.selectedWorkspaceMembers ??
+									"Selected workspace members"
+								}
 								disabled={isDefault}
 							/>
 						</div>
@@ -160,15 +183,17 @@ export default function ManageIdentityAccess({
 
 					{isDefault ? (
 						<p className="text-xs text-muted-foreground">
-							The default identity must be available to everyone in the
-							workspace.
+							{dict?.platform?.defaultIdentityMustBeShared ??
+								"The default identity must be available to everyone in the workspace."}
 						</p>
 					) : null}
 
 					{!isDefault && mode === "selected" ? (
 						<MultiSelect
-							label="Workspace members"
-							placeholder="Select members"
+							label={dict?.platform?.workspaceMembers ?? "Workspace members"}
+							placeholder={
+								dict?.platform?.selectMembersPlaceholder ?? "Select members"
+							}
 							data={memberOptions}
 							value={memberIds}
 							onChange={setMemberIds}
@@ -183,7 +208,7 @@ export default function ManageIdentityAccess({
 							onClick={() => setOpened(false)}
 							disabled={saving}
 						>
-							Cancel
+							{dict?.platform?.cancel ?? "Cancel"}
 						</Button>
 						<Button
 							onClick={save}
@@ -192,7 +217,7 @@ export default function ManageIdentityAccess({
 								!isDefault && mode === "selected" && memberIds.length === 0
 							}
 						>
-							Save
+							{dict?.platform?.save ?? "Save"}
 						</Button>
 					</div>
 				</div>

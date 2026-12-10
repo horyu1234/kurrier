@@ -5,42 +5,49 @@ import type { FieldConfig } from "@schema";
 
 import { ReusableForm } from "@/components/common/reusable-form";
 import { saveCustomEmailProvider } from "@/lib/actions/dashboard";
+import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
 
 export default function CustomEmailProviderConfigForm({
 	onCompleted,
 }: {
 	onCompleted?: () => void;
 }) {
+	const dict = useOptionalDictionary();
+
 	const fields: FieldConfig[] = [
 		{
 			name: "name",
-			label: "Provider name",
+			label: dict?.platform?.providerName ?? "Provider name",
 			wrapperClasses: "col-span-12",
 			props: {
 				required: true,
-				placeholder: "Company Mail",
+				placeholder: dict?.platform?.companyMailPlaceholder ?? "Company Mail",
 			},
 		},
 		{
 			name: "description",
-			label: "Description",
+			label: dict?.platform?.providerDescription ?? "Description",
 			wrapperClasses: "col-span-12",
 			props: {
-				placeholder: "Corporate email",
+				placeholder:
+					dict?.platform?.corporateEmailPlaceholder ?? "Corporate email",
 			},
 		},
 		{
 			name: "credentialMode",
-			label: "Credentials",
+			label: dict?.platform?.credentials ?? "Credentials",
 			kind: "select",
 			wrapperClasses: "col-span-12",
 			options: [
 				{
-					label: "Same login for SMTP and IMAP",
+					label:
+						dict?.platform?.sameLoginSmtpImap ?? "Same login for SMTP and IMAP",
 					value: "shared",
 				},
 				{
-					label: "Separate SMTP and IMAP logins",
+					label:
+						dict?.platform?.separateLoginSmtpImap ??
+						"Separate SMTP and IMAP logins",
 					value: "separate",
 				},
 			],
@@ -51,16 +58,19 @@ export default function CustomEmailProviderConfigForm({
 		{
 			el: (
 				<div className="col-span-12 border-t pt-4">
-					<p className="text-sm font-medium">Outgoing mail (SMTP)</p>
+					<p className="text-sm font-medium">
+						{dict?.platform?.outgoingMailSmtp ?? "Outgoing mail (SMTP)"}
+					</p>
 					<p className="mt-1 text-xs text-muted-foreground">
-						Server settings used to send email.
+						{dict?.platform?.outgoingMailHelp ??
+							"Server settings used to send email."}
 					</p>
 				</div>
 			),
 		},
 		{
 			name: "smtpHost",
-			label: "SMTP host",
+			label: dict?.platform?.smtpHost ?? "SMTP host",
 			wrapperClasses: "col-span-8",
 			props: {
 				required: true,
@@ -69,7 +79,7 @@ export default function CustomEmailProviderConfigForm({
 		},
 		{
 			name: "smtpPort",
-			label: "Port",
+			label: dict?.platform?.port ?? "Port",
 			wrapperClasses: "col-span-4",
 			props: {
 				type: "number",
@@ -79,7 +89,7 @@ export default function CustomEmailProviderConfigForm({
 		},
 		{
 			name: "smtpSecure",
-			label: "Use TLS",
+			label: dict?.platform?.useTls ?? "Use TLS",
 			kind: "custom",
 			wrapperClasses: "col-span-6",
 			component: Switch,
@@ -90,7 +100,7 @@ export default function CustomEmailProviderConfigForm({
 		},
 		{
 			name: "smtpPool",
-			label: "Connection pooling",
+			label: dict?.platform?.connectionPooling ?? "Connection pooling",
 			kind: "custom",
 			wrapperClasses: "col-span-6",
 			component: Switch,
@@ -101,16 +111,19 @@ export default function CustomEmailProviderConfigForm({
 		{
 			el: (
 				<div className="col-span-12 border-t pt-4">
-					<p className="text-sm font-medium">Incoming mail (IMAP)</p>
+					<p className="text-sm font-medium">
+						{dict?.platform?.incomingMailImap ?? "Incoming mail (IMAP)"}
+					</p>
 					<p className="mt-1 text-xs text-muted-foreground">
-						Optional. Configure this to allow mailbox synchronization.
+						{dict?.platform?.incomingMailHelp ??
+							"Optional. Configure this to allow mailbox synchronization."}
 					</p>
 				</div>
 			),
 		},
 		{
 			name: "imapHost",
-			label: "IMAP host",
+			label: dict?.platform?.imapHost ?? "IMAP host",
 			wrapperClasses: "col-span-8",
 			props: {
 				placeholder: "mail.example.com",
@@ -118,7 +131,7 @@ export default function CustomEmailProviderConfigForm({
 		},
 		{
 			name: "imapPort",
-			label: "Port",
+			label: dict?.platform?.port ?? "Port",
 			wrapperClasses: "col-span-4",
 			props: {
 				type: "number",
@@ -127,7 +140,7 @@ export default function CustomEmailProviderConfigForm({
 		},
 		{
 			name: "imapSecure",
-			label: "Use TLS",
+			label: dict?.platform?.useTls ?? "Use TLS",
 			kind: "custom",
 			wrapperClasses: "col-span-12",
 			component: Switch,
@@ -145,7 +158,7 @@ export default function CustomEmailProviderConfigForm({
 			onSuccess={onCompleted}
 			notify={{ kind: "toast" }}
 			submitButtonProps={{
-				submitLabel: "Add email provider",
+				submitLabel: dict?.platform?.addEmailProvider ?? "Add email provider",
 				wrapperClasses: "mt-6",
 				fullWidth: true,
 			}}
