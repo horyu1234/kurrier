@@ -347,7 +347,7 @@ function EmailRenderer({
 				<div className="min-w-0">
 					{threadIndex === 0 && (
 						<div className="flex min-w-0 flex-wrap items-start gap-2 sm:gap-3">
-							<h1 className="min-w-0 flex-1 break-words text-pretty text-lg font-semibold leading-7 sm:text-xl sm:leading-8">
+							<h1 className="min-w-0 flex-1 break-words text-pretty text-base font-semibold leading-6 sm:text-lg sm:leading-7">
 								{message.subject ||
 									(dict?.mailbox?.noSubjectTitle ?? "No Subject")}
 							</h1>
@@ -360,7 +360,7 @@ function EmailRenderer({
 					)}
 				</div>
 
-				<div className="mt-4 flex min-w-0 flex-col gap-3 sm:mt-5 md:flex-row md:items-end md:justify-between">
+				<div className="mt-2 flex min-w-0 flex-col gap-1 md:flex-row md:items-center md:justify-between md:gap-3">
 					<div className="min-w-0">
 						<div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2">
 							<div className="min-w-0 break-words text-sm font-semibold capitalize">
@@ -378,7 +378,7 @@ function EmailRenderer({
 							</div>
 						</div>
 
-						<div className="mt-1 min-w-0 break-all text-xs text-muted-foreground">
+						<div className="min-w-0 break-all text-xs text-muted-foreground">
 							{dict?.mailbox?.toLower ?? "to"}{" "}
 							{`<${
 								getMessageAddress(message, "to") ??
@@ -387,7 +387,7 @@ function EmailRenderer({
 						</div>
 					</div>
 
-					<div className="flex min-w-0 items-center justify-between gap-3 border-t pt-2 md:shrink-0 md:border-0 md:pt-0">
+					<div className="flex min-w-0 items-center justify-between gap-2 md:shrink-0">
 						<time
 							dateTime={message.createdAt.toISOString()}
 							className="min-w-0 text-xs text-muted-foreground sm:whitespace-nowrap"
@@ -407,21 +407,21 @@ function EmailRenderer({
 
 							<ActionIcon
 								variant="transparent"
-								size={44}
+								size={32}
 								aria-label={dict?.mailbox?.reply ?? "Reply"}
 								onClick={() => openComposer("reply")}
 							>
-								<Reply size={18} />
+								<Reply size={16} />
 							</ActionIcon>
 
 							<Menu shadow="md" width={175} position="bottom-end">
 								<Menu.Target>
 									<ActionIcon
 										variant="transparent"
-										size={44}
+										size={32}
 										aria-label={dict?.mailbox?.actions ?? "More actions"}
 									>
-										<EllipsisVertical size={18} />
+										<EllipsisVertical size={16} />
 									</ActionIcon>
 								</Menu.Target>
 

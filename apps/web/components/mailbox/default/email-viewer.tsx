@@ -284,7 +284,7 @@ export default function EmailViewer({ message }: { message: MessageEntity }) {
 	};
 
 	return (
-		<div className="mb-24 mt-6 min-w-0 overflow-x-auto">
+		<div className="mb-8 min-w-0 overflow-x-auto">
 			{prepared.hasRemoteImages && !showRemoteImages && (
 				<div className="mb-4 flex flex-col gap-3 rounded-lg border bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
 					<div className="flex min-w-0 items-start gap-3">

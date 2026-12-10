@@ -2,11 +2,10 @@
 
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
-import { Badge, Button, Group, Tabs } from "@mantine/core";
+import { Badge, Group, Tabs } from "@mantine/core";
 import {
 	Braces,
 	Code2,
-	Download,
 	FileJson,
 	FileText,
 	History,
@@ -120,8 +119,6 @@ type InspectorBarProps = {
 	headerCount?: number;
 	hasSmtpData?: boolean;
 	hasDeliveryData?: boolean;
-	rawSourceAvailable?: boolean;
-	isParsed?: boolean;
 
 	onReplay?: () => void;
 	onDownloadEml?: () => void;
@@ -142,42 +139,42 @@ const inspectorTabs: InspectorTabDefinition[] = [
 	{
 		value: "preview",
 		label: "Preview",
-		icon: <MailSearch className="size-4" />,
+		icon: <MailSearch className="size-3.5" />,
 	},
 	{
 		value: "html",
 		label: "HTML",
-		icon: <Code2 className="size-4" />,
+		icon: <Code2 className="size-3.5" />,
 	},
 	{
 		value: "plain",
 		label: "Plain text",
-		icon: <FileText className="size-4" />,
+		icon: <FileText className="size-3.5" />,
 	},
 	{
 		value: "raw",
 		label: "Raw",
-		icon: <Terminal className="size-4" />,
+		icon: <Terminal className="size-3.5" />,
 	},
 	{
 		value: "headers",
 		label: "Headers",
-		icon: <Braces className="size-4" />,
+		icon: <Braces className="size-3.5" />,
 	},
 	{
 		value: "smtp",
 		label: "SMTP",
-		icon: <ShieldCheck className="size-4" />,
+		icon: <ShieldCheck className="size-3.5" />,
 	},
 	{
 		value: "json",
 		label: "JSON",
-		icon: <FileJson className="size-4" />,
+		icon: <FileJson className="size-3.5" />,
 	},
 	{
 		value: "delivery",
 		label: "Delivery",
-		icon: <History className="size-4" />,
+		icon: <History className="size-3.5" />,
 	},
 ];
 
@@ -188,8 +185,6 @@ export default function InspectorBar({
 	headerCount = 0,
 	hasSmtpData = true,
 	hasDeliveryData = true,
-	rawSourceAvailable = true,
-	isParsed = true,
 	onReplay,
 	onDownloadEml,
 	onCopyRaw,
@@ -199,7 +194,6 @@ export default function InspectorBar({
 }: InspectorBarProps) {
 	const i18n = useOptionalI18n();
 	const dict = i18n?.dict;
-	const format = i18n?.format;
 	const [internalValue, setInternalValue] = useState<InspectorView>("preview");
 
 	const activeValue = value ?? internalValue;
@@ -218,138 +212,85 @@ export default function InspectorBar({
 
 	return (
 		<Tabs value={activeValue} onChange={handleChange} keepMounted={false}>
-			<div className="my-4 overflow-hidden rounded-xl border bg-card sm:my-5">
-				<div className="border-b bg-muted/10">
-					<Tabs.List
-						classNames={{
-							list: [
-								"flex !flex-nowrap overflow-x-auto border-0 px-1 sm:!flex-wrap sm:px-2",
-								"snap-x snap-mandatory overscroll-x-contain scroll-smooth sm:snap-none",
-								"before:hidden",
-							].join(" "),
-						}}
-					>
-						{inspectorTabs.map((tab) => {
-							const disabled =
-								(tab.value === "smtp" && !hasSmtpData) ||
-								(tab.value === "delivery" && !hasDeliveryData);
+			{/* A slim strip of secondary views, so the message stays the main
+			    content of the page. */}
+			<div className="mb-3 border-b">
+				<Tabs.List
+					classNames={{
+						list: [
+							"flex !flex-nowrap overflow-x-auto border-0",
+							"overscroll-x-contain scroll-smooth",
+							"before:hidden",
+						].join(" "),
+					}}
+				>
+					{inspectorTabs.map((tab) => {
+						const disabled =
+							(tab.value === "smtp" && !hasSmtpData) ||
+							(tab.value === "delivery" && !hasDeliveryData);
 
-							return (
-								<Tabs.Tab
-									key={tab.value}
-									value={tab.value}
-									disabled={disabled}
-									leftSection={tab.icon}
-									className={[
-										"h-12 shrink-0 snap-start px-3 sm:h-14 sm:px-4",
-										"text-muted-foreground",
-										"transition-colors",
-										"hover:bg-muted/30",
-										"data-[active=true]:font-medium",
-										"data-[active=true]:text-foreground",
-									].join(" ")}
-								>
-									<Group gap={6} wrap="nowrap">
-										<span>{getTabLabel(dict, tab.value, tab.label)}</span>
-
-										{tab.value === "headers" && headerCount > 0 ? (
-											<Badge size="xs" variant="light" color="gray" radius="xl">
-												{headerCount}
-											</Badge>
-										) : null}
-
-										{tab.value === "delivery" && hasDeliveryData ? (
-											<span className="size-1.5 rounded-full bg-emerald-500" />
-										) : null}
-									</Group>
-								</Tabs.Tab>
-							);
-						})}
-					</Tabs.List>
-				</div>
-
-				<div className="flex min-h-12 flex-col items-stretch gap-3 px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-2">
-					<div className="flex min-w-0 items-center gap-4 text-xs text-muted-foreground">
-						<div className="flex min-w-0 items-center gap-2">
-							<span
+						return (
+							<Tabs.Tab
+								key={tab.value}
+								value={tab.value}
+								disabled={disabled}
+								leftSection={tab.icon}
 								className={[
-									"size-2 shrink-0 rounded-full",
-									isParsed ? "bg-emerald-500" : "bg-amber-500",
+									"h-8 shrink-0 px-2.5 text-xs",
+									"text-muted-foreground",
+									"transition-colors",
+									"hover:bg-muted/30",
+									"data-[active=true]:font-medium",
+									"data-[active=true]:text-foreground",
 								].join(" ")}
-							/>
+							>
+								<Group gap={4} wrap="nowrap">
+									<span>{getTabLabel(dict, tab.value, tab.label)}</span>
 
-							<span className="truncate">
-								{isParsed
-									? (dict?.mailbox?.messageParsedSuccessfully ??
-										"Message parsed successfully")
-									: (dict?.mailbox?.messageParsingIncomplete ??
-										"Message parsing incomplete")}
-							</span>
-						</div>
+									{tab.value === "headers" && headerCount > 0 ? (
+										<Badge size="xs" variant="light" color="gray" radius="xl">
+											{headerCount}
+										</Badge>
+									) : null}
 
-						<div className="hidden items-center gap-3 md:flex">
-							<span>
-								{rawSourceAvailable
-									? (dict?.mailbox?.rawSourceAvailable ??
-										"Raw source available")
-									: (dict?.mailbox?.rawSourceUnavailable ??
-										"Raw source unavailable")}
-							</span>
-
-							<span className="text-border">•</span>
-
-							<span>
-								{format?.message(
-									Object.keys(message?.headersJson || {}).length,
-									dict?.mailbox?.headersCount ?? { other: "{count} headers" },
-								) ??
-									`${Object.keys(message?.headersJson || {}).length} headers`}
-							</span>
-						</div>
-					</div>
-
-					<div className="flex shrink-0 items-center gap-2">
-						<Button
-							size="xs"
-							variant="default"
-							leftSection={<Download className="size-3.5" />}
-							onClick={onDownloadEml}
-							className="w-full sm:w-auto"
-						>
-							{dict?.mailbox?.downloadEml ?? "Download .eml"}
-						</Button>
-					</div>
-				</div>
+									{tab.value === "delivery" && hasDeliveryData ? (
+										<span className="size-1.5 rounded-full bg-emerald-500" />
+									) : null}
+								</Group>
+							</Tabs.Tab>
+						);
+					})}
+				</Tabs.List>
 			</div>
 
 			<div className="min-w-0">
 				<Tabs.Panel value="preview">{children}</Tabs.Panel>
 
-				<Tabs.Panel value="html" className="my-6 h-full">
+				<Tabs.Panel value="html" className="mb-6 h-full">
 					<HtmlPane message={message} />
 				</Tabs.Panel>
 
-				<Tabs.Panel value="plain" className="my-6 h-full">
+				<Tabs.Panel value="plain" className="mb-6 h-full">
 					<TextPane message={message} />
 				</Tabs.Panel>
 
-				<Tabs.Panel value="raw" className="my-6 h-full">
+				<Tabs.Panel value="raw" className="mb-6 h-full">
 					<RawPane message={message} onDownloadRaw={onDownloadEml} />
 				</Tabs.Panel>
 
-				<Tabs.Panel value="headers" className="my-6 h-full">
+				<Tabs.Panel value="headers" className="mb-6 h-full">
 					<HeadersPane message={message} />
 				</Tabs.Panel>
 
-				<Tabs.Panel value="smtp" className="my-6 h-full">
+				<Tabs.Panel value="smtp" className="mb-6 h-full">
 					<SmtpPane message={message} />
 				</Tabs.Panel>
 
-				<Tabs.Panel value="json" className="my-6 h-full">
+				<Tabs.Panel value="json" className="mb-6 h-full">
 					<JsonPane message={message} />
 				</Tabs.Panel>
 
-				<Tabs.Panel value="delivery" className="my-6 h-full">
+				<Tabs.Panel value="delivery" className="mb-6 h-full">
 					<DeliveryPane message={message} />
 				</Tabs.Panel>
 			</div>
