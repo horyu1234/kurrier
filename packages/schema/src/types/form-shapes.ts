@@ -58,6 +58,8 @@ export const DomainIdentityFormSchema = z.object({
 
 	providerId: z.string().optional().nullable(),
 
+	smtpAccountId: z.string().optional().nullable(),
+
 	kind: z.literal("domain"),
 
 	mailFromSubdomain: z

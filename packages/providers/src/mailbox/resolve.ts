@@ -36,7 +36,7 @@ export async function resolveMailboxProvider(
 	const isImap =
 		isHosted ||
 		identity.metaData?.provider === "microsoft" ||
-		Boolean(identity.smtpAccountId);
+		(Boolean(identity.smtpAccountId) && !identity.metaData?.sendOnly);
 
 	if (isImap) {
 		const client = await context.getImapClient(identityId);

@@ -76,13 +76,27 @@ function AddEmailIdentityForm({
 		setSharedWithWorkspace(mustBeShared);
 	}, [mustBeShared]);
 
-	const availableProviderOptions = React.useMemo(() => {
-		const existingEmails = new Set(
-			userEmailIdentities.map((identity) =>
-				identity.identities.value.toLowerCase(),
+	const existingEmails = React.useMemo(
+		() =>
+			new Set(
+				userEmailIdentities.map((identity) =>
+					identity.identities.value.toLowerCase(),
+				),
 			),
+		[userEmailIdentities],
+	);
+
+	// Once an SMTP account's own address is an identity, the account can still
+	// be used for send-only addresses on domains registered to it.
+	const smtpAliasMode =
+		!!smtpAccount &&
+		existingEmails.has(
+			String(parseSecret(smtpAccount).SMTP_USERNAME ?? "")
+				.trim()
+				.toLowerCase(),
 		);
 
+	const availableProviderOptions = React.useMemo(() => {
 		const usedGoogleAccountIds = new Set(
 			userEmailIdentities
 				.map((identity) => {
@@ -127,7 +141,16 @@ function AddEmailIdentityForm({
 					.trim()
 					.toLowerCase();
 
-				if (!email || existingEmails.has(email) || seenSmtpEmails.has(email)) {
+				const hasSmtpDomains = userDomainIdentities.some(
+					(identity) =>
+						identity.identities.smtpAccountId === account.linkRow.accountId,
+				);
+
+				if (
+					!email ||
+					(existingEmails.has(email) && !hasSmtpDomains) ||
+					seenSmtpEmails.has(email)
+				) {
 					return false;
 				}
 
@@ -148,7 +171,13 @@ function AddEmailIdentityForm({
 			seenOptions.add(option.value);
 			return true;
 		});
-	}, [providerOptions, smtpAccounts, userEmailIdentities]);
+	}, [
+		providerOptions,
+		smtpAccounts,
+		existingEmails,
+		userDomainIdentities,
+		userEmailIdentities,
+	]);
 
 	function getSmtpFields() {
 		const parsedVaultValues = parseSecret(smtpAccount);
@@ -219,7 +248,7 @@ function AddEmailIdentityForm({
 		];
 	}
 
-	function getNonSmtpFields() {
+	function getNonSmtpFields(smtpAlias = false) {
 		return [
 			{
 				name: "domain",
@@ -227,9 +256,11 @@ function AddEmailIdentityForm({
 					dict?.platform?.chooseAVerifiedDomain ?? "Choose a verified domain",
 				kind: "select" as const,
 				options: userDomainIdentities
-					.filter(
-						(identity) =>
-							identity.providers?.id === provider?.linkRow.providerId,
+					.filter((identity) =>
+						smtpAlias
+							? identity.identities.smtpAccountId ===
+								smtpAccount?.linkRow.accountId
+							: identity.providers?.id === provider?.linkRow.providerId,
 					)
 					.map((identity) => ({
 						label: identity.identities.value,
@@ -296,11 +327,13 @@ function AddEmailIdentityForm({
 				},
 			},
 			{
-				name: "providerId",
+				name: smtpAlias ? "smtpAccountId" : "providerId",
 				wrapperClasses: "hidden",
 				props: {
 					hidden: true,
-					defaultValue: provider?.linkRow.providerId,
+					defaultValue: smtpAlias
+						? smtpAccount?.linkRow.accountId
+						: provider?.linkRow.providerId,
 				},
 			},
 			{
@@ -380,7 +413,7 @@ function AddEmailIdentityForm({
 
 	const extraFields = React.useMemo(() => {
 		if (smtpAccount?.linkRow.accountId === activeId) {
-			return getSmtpFields();
+			return smtpAliasMode ? getNonSmtpFields(true) : getSmtpFields();
 		}
 
 		if (googleAccount?.id === activeId || microsoftAccount?.id === activeId) {
@@ -398,6 +431,7 @@ function AddEmailIdentityForm({
 		googleAccount,
 		microsoftAccount,
 		activeId,
+		smtpAliasMode,
 		localPart,
 		domainId,
 	]);
@@ -484,14 +518,15 @@ function AddEmailIdentityForm({
 		{
 			el: (
 				<>
-					{composedEmail && provider?.linkRow.providerId === activeId && (
-						<div className="mt-3 rounded-md border bg-muted p-3 text-center text-sm text-muted-foreground">
-							{dict?.platform?.previewColon ?? "Preview:"}
-							<span className="mx-2 font-medium text-foreground">
-								{composedEmail}
-							</span>
-						</div>
-					)}
+					{composedEmail &&
+						(provider?.linkRow.providerId === activeId || smtpAliasMode) && (
+							<div className="mt-3 rounded-md border bg-muted p-3 text-center text-sm text-muted-foreground">
+								{dict?.platform?.previewColon ?? "Preview:"}
+								<span className="mx-2 font-medium text-foreground">
+									{composedEmail}
+								</span>
+							</div>
+						)}
 				</>
 			),
 		},

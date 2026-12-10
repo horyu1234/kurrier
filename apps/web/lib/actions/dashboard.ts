@@ -509,6 +509,41 @@ export async function addNewDomainIdentity(
 ): Promise<FormState<DomainIdentityResult["data"]>> {
 	return handleAction(async () => {
 		const parsed = DomainIdentityFormSchema.parse(decode(formData));
+
+		// Generic SMTP account: the SMTP server decides which sender addresses
+		// are allowed, so there are no provider DNS records to create. The
+		// domain only groups send-only addresses that reuse the account.
+		if (parsed.providerOption.startsWith("smtp-")) {
+			const [smtpSecret] = parsed.smtpAccountId
+				? await fetchDecryptedSecrets({
+						linkTable: smtpAccountSecrets,
+						foreignCol: smtpAccountSecrets.accountId,
+						secretIdCol: smtpAccountSecrets.secretId,
+						parentId: parsed.smtpAccountId,
+					})
+				: [];
+
+			if (!smtpSecret) {
+				throw new Error("dashboard.noProviderSecretFound");
+			}
+
+			const rls = await rlsClient();
+			await rls((tx) =>
+				tx.insert(identities).values({
+					kind: "domain",
+					value: parsed.value.trim().toLowerCase(),
+					smtpAccountId: parsed.smtpAccountId,
+					status: smtpSecret.parsedSecret.sendVerified
+						? "verified"
+						: "unverified",
+					incomingDomain: false,
+				} as IdentityCreate),
+			);
+			revalidatePath(DASHBOARD_PATH);
+
+			return { success: true, message: "dashboard.addedNewIdentity" };
+		}
+
 		const { success, data, error } = await initializeDomainIdentity(parsed);
 
 		if (!success || !data?.identity)
@@ -541,6 +576,31 @@ export async function verifyDomainIdentity(
 	providerAccount: FetchDecryptedSecretsResult[number] | undefined,
 ): Promise<FormState<DomainIdentity>> {
 	return handleAction(async () => {
+		const smtpAccountId = userDomainIdentity.identities.smtpAccountId;
+
+		if (smtpAccountId) {
+			const verification = await verifySMTPAccount(smtpAccountId);
+			const status = verification.data?.meta?.send ? "verified" : "failed";
+
+			const rls = await rlsClient();
+			await rls((tx) =>
+				tx
+					.update(identities)
+					.set({ status })
+					.where(eq(identities.id, userDomainIdentity.identities.id)),
+			);
+			revalidatePath(DASHBOARD_PATH);
+
+			return {
+				success: true,
+				data: {
+					domain: userDomainIdentity.identities.value,
+					status,
+					dns: [],
+				},
+			};
+		}
+
 		const decrypted = providerAccount?.parsedSecret;
 		const mailer = createMailer(
 			providerAccount?.provider?.type as Providers,
@@ -628,7 +688,8 @@ export const initializeMailboxes = async (
 	}
 
 	if (
-		emailIdentity.smtpAccountId ||
+		(emailIdentity.smtpAccountId &&
+			!(emailIdentity.metaData as any)?.sendOnly) ||
 		(emailIdentity.metaData as any)?.provider === "microsoft"
 	) {
 		await backfillMailboxes(emailIdentity.id, emailIdentity.workspaceId);
@@ -856,7 +917,55 @@ export async function addNewEmailIdentity(
 			};
 		}
 
-		if (data.smtpAccountId) {
+		if (data.smtpAccountId && data.domain) {
+			// Send-only address on a domain registered to this SMTP account.
+			// It reuses the account's credentials and is never IMAP-synced;
+			// the account's own identity keeps syncing the shared mailbox.
+			const smtpAccountId = String(data.smtpAccountId);
+
+			const [smtpSecret] = await fetchDecryptedSecrets({
+				linkTable: smtpAccountSecrets,
+				foreignCol: smtpAccountSecrets.accountId,
+				secretIdCol: smtpAccountSecrets.secretId,
+				parentId: smtpAccountId,
+			});
+
+			const [domainIdentity] = await rls((tx) =>
+				tx
+					.select()
+					.from(identities)
+					.where(
+						and(
+							eq(identities.id, String(data.domain)),
+							eq(identities.kind, "domain"),
+							eq(identities.smtpAccountId, smtpAccountId),
+						),
+					),
+			);
+
+			if (!smtpSecret || !domainIdentity) {
+				throw new Error("dashboard.noProviderSecretFound");
+			}
+
+			const email =
+				`${String(data.local ?? "").trim()}@${domainIdentity.value}`.toLowerCase();
+
+			if (!z.string().email().safeParse(email).success) {
+				throw new Error("dashboard.failedToAddIdentity");
+			}
+
+			const result = await createEmailIdentity({
+				email,
+				displayName: data.displayName ? String(data.displayName) : undefined,
+				smtpAccountId,
+				domainIdentityId: domainIdentity.id,
+				sendOnly: true,
+			});
+
+			if (!result.success) {
+				return result;
+			}
+		} else if (data.smtpAccountId) {
 			const result = await createEmailIdentity({
 				email: String(data.value),
 				displayName: data.displayName ? String(data.displayName) : undefined,
@@ -1020,12 +1129,14 @@ export const deleteDomainIdentity = async (
 			);
 		}
 
-		const decrypted = providerAccount?.parsedSecret;
-		const mailer = createMailer(
-			providerAccount?.provider?.type as Providers,
-			decrypted,
-		);
-		await mailer.removeDomain(String(userDomainIdentity?.identities.value));
+		if (!userDomainIdentity.identities.smtpAccountId) {
+			const decrypted = providerAccount?.parsedSecret;
+			const mailer = createMailer(
+				providerAccount?.provider?.type as Providers,
+				decrypted,
+			);
+			await mailer.removeDomain(String(userDomainIdentity?.identities.value));
+		}
 		await rls((tx) =>
 			tx
 				.delete(identities)

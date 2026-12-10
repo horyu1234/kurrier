@@ -13,13 +13,18 @@ function AddDomainIdentityForm({
 	onCompleted,
 	providerOptions,
 	providerAccounts,
+	smtpAccounts,
 }: {
 	onCompleted?: (res: FormState) => void;
 	providerOptions: { label: string; value: string }[];
 	providerAccounts: FetchDecryptedSecretsResult;
+	smtpAccounts: FetchDecryptedSecretsResult;
 }) {
 	const dict = useOptionalDictionary();
 	const [provider, setProvider] = React.useState<
+		FetchDecryptedSecretsResult[number] | null
+	>(null);
+	const [smtpAccount, setSmtpAccount] = React.useState<
 		FetchDecryptedSecretsResult[number] | null
 	>(null);
 
@@ -29,7 +34,7 @@ function AddDomainIdentityForm({
 			label:
 				dict?.platform?.chooseAVerifiedProvider ?? "Choose a verified provider",
 			kind: "select" as const,
-			options: providerOptions.filter((po) => !po.value.startsWith("smtp")),
+			options: providerOptions,
 			wrapperClasses: "col-span-12",
 			props: {
 				className: "w-full",
@@ -38,9 +43,13 @@ function AddDomainIdentityForm({
 					const v =
 						typeof val === "string" ? val : ((val as any)?.target?.value ?? "");
 					const id = v?.replace(/^[a-z]+-/, "") || null;
+					const accounts = v.startsWith("smtp-")
+						? smtpAccounts
+						: providerAccounts;
 					const found =
-						providerAccounts.find((s) => String(s.linkRow.id) === id) ?? null;
-					setProvider(found);
+						accounts.find((s) => String(s.linkRow.id) === id) ?? null;
+					setProvider(v.startsWith("smtp-") ? null : found);
+					setSmtpAccount(v.startsWith("smtp-") ? found : null);
 				},
 			},
 		},
@@ -61,6 +70,11 @@ function AddDomainIdentityForm({
 			name: "providerId",
 			wrapperClasses: "hidden",
 			props: { hidden: true, defaultValue: provider?.linkRow.providerId },
+		},
+		{
+			name: "smtpAccountId",
+			wrapperClasses: "hidden",
+			props: { hidden: true, defaultValue: smtpAccount?.linkRow.accountId },
 		},
 		{
 			name: "kind",

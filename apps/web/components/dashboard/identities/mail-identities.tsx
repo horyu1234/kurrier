@@ -243,6 +243,7 @@ export default function MailIdentities({
 					<AddDomainIdentityForm
 						providerOptions={providerOptions}
 						providerAccounts={providerAccounts}
+						smtpAccounts={smtpAccounts}
 						onCompleted={(res: FormState) => {
 							modals.close(openModalId);
 						}}

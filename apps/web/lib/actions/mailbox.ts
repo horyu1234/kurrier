@@ -350,7 +350,9 @@ export async function sendMail(
 
 	decodedForm.appendToSent =
 		identity.metaData?.provider === "kurrier-mail" ||
-		(!!identity.smtpAccountId && !identity.providerId);
+		(!!identity.smtpAccountId &&
+			!identity.providerId &&
+			!identity.metaData?.sendOnly);
 
 	if (toArray(decodedForm.to as any).length === 0) {
 		return {

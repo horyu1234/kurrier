@@ -29,6 +29,8 @@ export type CreateEmailIdentityInput = {
 	displayName?: string;
 	smtpAccountId: string;
 	dailyQuota?: number;
+	domainIdentityId?: string;
+	sendOnly?: boolean;
 };
 
 export async function createEmailIdentity(
@@ -51,10 +53,12 @@ export async function createEmailIdentity(
 		value: input.email,
 		displayName: input.displayName || input.email,
 		smtpAccountId: input.smtpAccountId,
+		domainIdentityId: input.domainIdentityId,
 		sharedWithWorkspace: true,
 		metaData: {
 			dailyQuota: input.dailyQuota || defaultImapQuota,
 			sharedWithWorkspace: true,
+			...(input.sendOnly ? { sendOnly: true } : {}),
 		},
 	});
 
