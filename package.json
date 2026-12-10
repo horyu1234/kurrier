@@ -26,7 +26,7 @@
 	},
 	"packageManager": "pnpm@10.0.0",
 	"devDependencies": {
-		"@aws-sdk/types": "3.910.0",
+		"@aws-sdk/types": "3.975.2",
 		"@biomejs/biome": "2.2.4",
 		"@changesets/changelog-github": "^0.5.1",
 		"@changesets/cli": "^2.29.7",
@@ -38,12 +38,12 @@
 		"tsx": "^4.20.6"
 	},
 	"dependencies": {
-		"@aws-sdk/client-s3": "^3.910.0",
-		"@aws-sdk/client-ses": "^3.910.0",
-		"@aws-sdk/client-sesv2": "^3.1143.0",
-		"@aws-sdk/client-sns": "^3.910.0",
-		"@aws-sdk/client-sts": "^3.910.0",
-		"@aws-sdk/s3-request-presigner": "3.910.0",
+		"@aws-sdk/client-s3": "^3.1188.0",
+		"@aws-sdk/client-ses": "^3.1188.0",
+		"@aws-sdk/client-sesv2": "^3.1188.0",
+		"@aws-sdk/client-sns": "^3.1188.0",
+		"@aws-sdk/client-sts": "^3.1188.0",
+		"@aws-sdk/s3-request-presigner": "3.1188.0",
 		"@sindresorhus/slugify": "^3.0.0",
 		"@vvo/tzdb": "^6.197.0",
 		"bullmq": "^5.81.4",
