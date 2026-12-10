@@ -332,12 +332,27 @@ export default defineNitroPlugin(async (nitroApp) => {
 
 				const entries = Array.isArray(value) ? value : [value];
 
-				return entries.map((entry, index) => {
+				// The composer's recipient fields submit one comma-joined string,
+				// so split every entry into single addresses; providers such as
+				// SES take each array item as one address.
+				return entries.flatMap((entry, index) => {
 					if (typeof entry !== "string" || !entry.trim()) {
 						throw new Error(`Invalid ${field} recipient at index ${index}`);
 					}
 
-					return entry.trim();
+					const addresses = addressparser(entry)
+						.flatMap((parsed) => (parsed.group ? parsed.group : [parsed]))
+						.filter((parsed) => parsed.address);
+
+					if (addresses.length === 0) {
+						return [entry.trim()];
+					}
+
+					return addresses.map((parsed) =>
+						parsed.name
+							? `"${parsed.name.replace(/["\\]/g, "")}" <${parsed.address}>`
+							: String(parsed.address),
+					);
 				});
 			}
 
