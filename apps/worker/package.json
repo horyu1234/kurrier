@@ -28,7 +28,7 @@
 		"countries-list": "^3.2.0",
 		"dayjs": "^1.11.19",
 		"digest-fetch": "^3.1.1",
-		"fast-xml-parser": "^5.3.2",
+		"fast-xml-parser": "^5.12.1",
 		"ical.js": "^2.2.1",
 		"imapflow": "^1.7.6",
 		"mailparser": "^3.9.17",
