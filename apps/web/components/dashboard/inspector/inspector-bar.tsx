@@ -236,7 +236,7 @@ export default function InspectorBar({
 								disabled={disabled}
 								leftSection={tab.icon}
 								className={[
-									"h-8 shrink-0 px-2.5 text-xs",
+									"h-8 shrink-0 !px-2.5 !py-0 !text-xs",
 									"text-muted-foreground",
 									"transition-colors",
 									"hover:bg-muted/30",
