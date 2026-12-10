@@ -15,6 +15,7 @@ import {
 	RemoveFormatting,
 	Signature,
 	Strikethrough,
+	Trash2,
 	Undo2,
 	X,
 } from "lucide-react";
@@ -37,6 +38,7 @@ type MailComposerFooterProps = {
 	onAttach: () => void;
 	onRemoveUpload: (uploadId: string) => void;
 	onOpenUpload: (upload: ComposerUpload) => void;
+	onDiscard?: () => void;
 };
 
 function formatBytes(bytes: number) {
@@ -72,8 +74,19 @@ export default function MailComposerFooter({
 	onAttach,
 	onRemoveUpload,
 	onOpenUpload,
+	onDiscard,
 }: MailComposerFooterProps) {
 	const dict = useOptionalDictionary();
+
+	// Attachments still uploading would be left out of the message.
+	const isUploading = uploads.some((upload) => upload.status === "uploading");
+
+	const sendTitle = isUploading
+		? (dict?.mailbox?.waitForUploads ??
+			"Wait for the attachments to finish uploading")
+		: (dict?.mailbox?.sendWithShortcut ?? "Send (Ctrl/⌘ + Enter)");
+
+	const discardLabel = dict?.mailbox?.discardDraft ?? "Discard";
 
 	return (
 		<>
@@ -138,6 +151,8 @@ export default function MailComposerFooter({
 						type="submit"
 						size="sm"
 						loading={isPending}
+						disabled={isUploading}
+						title={sendTitle}
 						className="!rounded-l-full !rounded-r-sm"
 					>
 						{dict?.mailbox?.send ?? "Send"}
@@ -333,6 +348,20 @@ export default function MailComposerFooter({
 						</Menu.Dropdown>
 					</Menu>
 				</div>
+
+				{onDiscard && (
+					<ActionIcon
+						type="button"
+						variant="subtle"
+						color="gray"
+						className="ml-auto"
+						onClick={onDiscard}
+						aria-label={discardLabel}
+						title={discardLabel}
+					>
+						<Trash2 size={16} />
+					</ActionIcon>
+				)}
 			</div>
 		</>
 	);

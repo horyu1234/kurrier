@@ -106,7 +106,14 @@ type MailComposerProps = {
 	identityMailboxes: FetchIdentityMailboxListResult;
 	activeIdentityPublicId?: string;
 	initialMode?: ComposerMode;
+	/** Start a reply with the other recipients in Cc. */
+	replyAll?: boolean;
+	/** Called after the message is sent. */
 	onClose?: () => void;
+	/** Called when the user discards the message, after confirming. */
+	onDiscard?: () => void;
+	/** Reports whether there is anything to lose on discard. */
+	onDirtyChange?: (dirty: boolean) => void;
 	/** Stretch to the parent's height, scrolling only the message body. */
 	fillHeight?: boolean;
 };
@@ -120,7 +127,10 @@ export default function MailComposer({
 	identityMailboxes,
 	activeIdentityPublicId,
 	initialMode = "compose",
+	replyAll = false,
 	onClose,
+	onDiscard,
+	onDirtyChange,
 	fillHeight = false,
 }: MailComposerProps) {
 	const dict = useOptionalDictionary();
@@ -186,6 +196,12 @@ export default function MailComposer({
 		extensions: [StarterKit, Link, Image],
 		parseOptions: {
 			preserveWhitespace: "full",
+		},
+		editorProps: {
+			// Ctrl/⌘+Enter sends (handled on the composer); keep the hard-break
+			// extension from also inserting a line break.
+			handleKeyDown: (_view, event) =>
+				(event.metaKey || event.ctrlKey) && event.key === "Enter",
 		},
 		onUpdate: ({ editor }) => {
 			setHtml(editor.getHTML().trim());
@@ -506,11 +522,72 @@ export default function MailComposer({
 		[selectedSignature],
 	);
 
+	const [initialSubject] = useState(subject);
+
+	const isUploading = uploads.some((upload) => upload.status === "uploading");
+
+	const isDirty =
+		text.length > 0 ||
+		uploads.length > 0 ||
+		subject.trim() !== initialSubject.trim();
+
+	useEffect(() => {
+		onDirtyChange?.(isDirty);
+	}, [isDirty, onDirtyChange]);
+
+	const handleDiscard = () => {
+		if (
+			isDirty &&
+			!window.confirm(
+				dict?.mailbox?.discardDraftConfirm ??
+					"Discard this message? What you have written will be lost.",
+			)
+		) {
+			return;
+		}
+
+		onDiscard?.();
+	};
+
+	const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+		// Enter in a one-line field (subject, recipients) would submit the form
+		// and send the mail. The fields have already handled the key.
+		if (
+			event.key === "Enter" &&
+			!(event.metaKey || event.ctrlKey) &&
+			event.target instanceof HTMLInputElement
+		) {
+			event.preventDefault();
+			return;
+		}
+
+		if (
+			!(event.metaKey || event.ctrlKey) ||
+			event.key !== "Enter" ||
+			event.nativeEvent.isComposing
+		) {
+			return;
+		}
+
+		event.preventDefault();
+
+		// The Send button is disabled for these, but requestSubmit ignores that.
+		if (isPending || isUploading) {
+			return;
+		}
+
+		const form = event.currentTarget.querySelector("form");
+
+		// Let a recipient typed into a field become a tag before submitting.
+		setTimeout(() => form?.requestSubmit(), 0);
+	};
+
 	return (
 		<div
 			className={
 				fillHeight ? "relative flex min-h-0 flex-1 flex-col" : "relative"
 			}
+			onKeyDown={handleKeyDown}
 			onDragEnter={handleDragEnter}
 			onDragOver={handleDragOver}
 			onDragLeave={handleDragLeave}
@@ -533,6 +610,7 @@ export default function MailComposer({
 						identityPublicId={identityPublicId}
 						identityMailboxes={identityMailboxes}
 						message={message}
+						replyAll={replyAll}
 						onModeChange={setMode}
 						onSubjectChange={setSubject}
 						onIdentityChange={setIdentityPublicId}
@@ -554,6 +632,7 @@ export default function MailComposer({
 						onAttach={() => fileInputRef.current?.click()}
 						onRemoveUpload={handleRemoveUpload}
 						onOpenUpload={handleOpenAttachment}
+						onDiscard={onDiscard ? handleDiscard : undefined}
 					/>
 				</RichTextEditor>
 

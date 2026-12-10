@@ -7,23 +7,28 @@ import {
 	type TagsInputProps,
 } from "@mantine/core";
 import type { ComposeContact } from "@schema";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import ContactSuggestionItem from "@/components/mailbox/default/editor/contact-suggestion-item";
 import { searchContactsForCompose } from "@/lib/actions/calendar";
 
 export default function EmailHeaderContacts({
 	name,
 	toEmail,
+	initialEmails,
 	maxTags,
 	onChange,
+	fullWidth = false,
 }: {
 	toEmail?: string;
+	initialEmails?: string[];
 	maxTags?: number;
 	onChange?: (value: string[]) => void;
 	name: string;
+	fullWidth?: boolean;
 }) {
 	const [searchValue, setSearchValue] = useState("");
 	const [options, setOptions] = useState<ComboboxItem[]>([]);
+	const latestSearchRef = useRef(0);
 
 	const uniqueByEmail = (arr: ComposeContact[]) => {
 		const seen = new Set<string>();
@@ -39,7 +44,12 @@ export default function EmailHeaderContacts({
 	const searchContacts = async (value: string) => {
 		setSearchValue(value);
 
+		// Ignore answers to searches that a later keystroke replaced.
+		const searchId = ++latestSearchRef.current;
 		const rowsContacts = await searchContactsForCompose(value);
+
+		if (searchId !== latestSearchRef.current) return;
+
 		const rows = uniqueByEmail(rowsContacts);
 
 		const mapped: ComboboxItem[] = rows.map((row) => ({
@@ -65,7 +75,9 @@ export default function EmailHeaderContacts({
 
 	return (
 		<TagsInput
-			defaultValue={toEmail ? [toEmail] : []}
+			defaultValue={initialEmails ?? (toEmail ? [toEmail] : [])}
+			// Pasted or typed lists become one tag per address.
+			splitChars={[",", ";"]}
 			searchValue={searchValue}
 			onSearchChange={searchContacts}
 			data={options}
@@ -78,7 +90,10 @@ export default function EmailHeaderContacts({
 			name={name}
 			size="sm"
 			variant="unstyled"
-			className="min-h-7 w-full min-w-0 text-sm sm:w-96 sm:max-w-full"
+			className={[
+				"min-h-7 w-full min-w-0 text-sm",
+				fullWidth ? "" : "sm:w-96 sm:max-w-full",
+			].join(" ")}
 			comboboxProps={{
 				dropdownPadding: 0,
 				withinPortal: false,

@@ -28,6 +28,7 @@ export default function MailComposerLauncher({
 	const [open, setOpen] = React.useState(false);
 	const [minimized, setMinimized] = React.useState(false);
 	const [expanded, setExpanded] = React.useState(false);
+	const [dirty, setDirty] = React.useState(false);
 
 	const activeIdentityPublicId = React.useMemo(() => {
 		const paramValues = Object.values(params).flatMap((value) =>
@@ -44,10 +45,28 @@ export default function MailComposerLauncher({
 		setMinimized(false);
 	};
 
-	const handleClose = () => {
+	// Stable: MailComposer's send-result effect depends on onClose.
+	const handleClose = React.useCallback(() => {
 		setOpen(false);
 		setMinimized(false);
 		setExpanded(false);
+		setDirty(false);
+	}, []);
+
+	// The header's close button: confirm before losing what was written.
+	// (handleClose itself also runs after a successful send.)
+	const handleDismiss = () => {
+		if (
+			dirty &&
+			!window.confirm(
+				dict?.mailbox?.discardDraftConfirm ??
+					"Discard this message? What you have written will be lost.",
+			)
+		) {
+			return;
+		}
+
+		handleClose();
 	};
 
 	const handleMinimize = () => {
@@ -146,7 +165,7 @@ export default function MailComposerLauncher({
 						variant="ghost"
 						size="icon"
 						className="h-7 w-7"
-						onClick={handleClose}
+						onClick={handleDismiss}
 						aria-label={dict?.mailbox?.closeComposer ?? "Close composer"}
 					>
 						<X size={16} />
@@ -169,6 +188,8 @@ export default function MailComposerLauncher({
 					activeIdentityPublicId={activeIdentityPublicId}
 					message={null}
 					onClose={handleClose}
+					onDiscard={handleClose}
+					onDirtyChange={setDirty}
 					fillHeight={isFullScreen}
 				/>
 			</div>
