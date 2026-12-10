@@ -372,6 +372,8 @@
 	"syncPausedDescription": "{reason}. 동기화를 다시 시작하려면 결제 정보를 갱신하거나 저장 공간을 확보하세요.",
 	"signaturePreview": "메일 서명 미리보기",
 	"minimizeComposer": "작성 창 최소화",
+	"fullScreenComposer": "전체 화면으로 쓰기",
+	"exitFullScreenComposer": "전체 화면 종료",
 	"closeComposer": "작성 창 닫기",
 	"removeAttachment": "첨부파일 삭제",
 	"formatting": "서식",

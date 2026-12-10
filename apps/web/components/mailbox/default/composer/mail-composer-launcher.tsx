@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Minus, PenLine, X } from "lucide-react";
+import { Maximize2, Minimize2, Minus, PenLine, X } from "lucide-react";
 import { useParams } from "next/navigation";
 
 import { useOptionalDictionary } from "@/components/providers/dictionary-provider";
@@ -24,6 +24,7 @@ export default function MailComposerLauncher({
 	const dict = useOptionalDictionary();
 	const [open, setOpen] = React.useState(false);
 	const [minimized, setMinimized] = React.useState(false);
+	const [expanded, setExpanded] = React.useState(false);
 
 	const activeIdentityPublicId = React.useMemo(() => {
 		const paramValues = Object.values(params).flatMap((value) =>
@@ -43,11 +44,32 @@ export default function MailComposerLauncher({
 	const handleClose = () => {
 		setOpen(false);
 		setMinimized(false);
+		setExpanded(false);
 	};
 
 	const handleMinimize = () => {
 		setMinimized(true);
+		setExpanded(false);
 	};
+
+	const handleToggleExpanded = () => {
+		setExpanded((current) => !current);
+	};
+
+	const isFullScreen = open && expanded && !minimized;
+
+	React.useEffect(() => {
+		if (!isFullScreen) {
+			return;
+		}
+
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+
+		return () => {
+			document.body.style.overflow = previousOverflow;
+		};
+	}, [isFullScreen]);
 
 	const handleRestore = () => {
 		setMinimized(false);
@@ -67,15 +89,19 @@ export default function MailComposerLauncher({
 			{open && (
 				<div
 					className={[
-						"fixed z-[1000] overflow-hidden border bg-background shadow-xl",
-						"bottom-0 right-0 w-full",
-						"sm:bottom-4 sm:right-8 sm:w-[560px] sm:rounded-lg",
-						minimized ? "h-auto sm:w-[320px]" : "h-full sm:h-auto",
+						"fixed z-[1000] overflow-hidden bg-background",
+						isFullScreen
+							? "inset-0 flex flex-col"
+							: [
+									"bottom-0 right-0 w-full border shadow-xl",
+									"sm:bottom-4 sm:right-8 sm:w-[560px] sm:rounded-lg",
+									minimized ? "h-auto sm:w-[320px]" : "h-full sm:h-auto",
+								].join(" "),
 					].join(" ")}
 				>
 					<div
 						className={[
-							"flex h-11 items-center justify-between border-b bg-muted/40 px-3",
+							"flex h-11 shrink-0 items-center justify-between border-b bg-muted/40 px-3",
 							minimized ? "cursor-pointer" : "",
 						].join(" ")}
 						onClick={minimized ? handleRestore : undefined}
@@ -108,6 +134,32 @@ export default function MailComposerLauncher({
 								variant="ghost"
 								size="icon"
 								className="h-7 w-7"
+								onClick={handleToggleExpanded}
+								aria-label={
+									isFullScreen
+										? (dict?.mailbox?.exitFullScreenComposer ??
+											"Exit full screen")
+										: (dict?.mailbox?.fullScreenComposer ?? "Full screen")
+								}
+								title={
+									isFullScreen
+										? (dict?.mailbox?.exitFullScreenComposer ??
+											"Exit full screen")
+										: (dict?.mailbox?.fullScreenComposer ?? "Full screen")
+								}
+							>
+								{isFullScreen ? (
+									<Minimize2 size={15} />
+								) : (
+									<Maximize2 size={15} />
+								)}
+							</Button>
+
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon"
+								className="h-7 w-7"
 								onClick={handleClose}
 								aria-label={dict?.mailbox?.closeComposer ?? "Close composer"}
 							>
@@ -116,13 +168,22 @@ export default function MailComposerLauncher({
 						</div>
 					</div>
 
-					<div className={minimized ? "hidden" : "block"}>
+					<div
+						className={
+							minimized
+								? "hidden"
+								: isFullScreen
+									? "flex min-h-0 flex-1 flex-col"
+									: "block"
+						}
+					>
 						<MailComposer
 							publicConfig={publicConfig}
 							identityMailboxes={identityMailboxes}
 							activeIdentityPublicId={activeIdentityPublicId}
 							message={null}
 							onClose={handleClose}
+							fillHeight={isFullScreen}
 						/>
 					</div>
 				</div>

@@ -6,6 +6,7 @@ import { useOptionalDictionary } from "@/components/providers/dictionary-provide
 
 type MailComposerBodyProps = {
 	signatureHtml?: string;
+	fillHeight?: boolean;
 };
 
 const createPreviewDocument = (signatureHtml: string) => `<!doctype html>
@@ -53,15 +54,25 @@ const createPreviewDocument = (signatureHtml: string) => `<!doctype html>
 
 export default function MailComposerBody({
 	signatureHtml = "",
+	fillHeight = false,
 }: MailComposerBodyProps) {
 	const dict = useOptionalDictionary();
 
 	return (
-		<div className="min-h-72">
+		<div
+			className={
+				fillHeight
+					? "flex min-h-0 flex-1 cursor-text flex-col overflow-y-auto"
+					: "min-h-72"
+			}
+		>
 			<RichTextEditor.Content
 				className={[
 					"prose max-w-none px-4 pt-4 text-sm leading-5",
 					signatureHtml ? "min-h-[64px] pb-2" : "min-h-72 pb-4",
+					fillHeight && !signatureHtml
+						? "flex flex-1 flex-col [&_.ProseMirror]:flex-1"
+						: "",
 				].join(" ")}
 			/>
 

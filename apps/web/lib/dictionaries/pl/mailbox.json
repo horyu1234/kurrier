@@ -372,6 +372,8 @@
 	"syncPausedDescription": "{reason}. Update your billing or free up storage to resume synchronization.",
 	"signaturePreview": "Email signature preview",
 	"minimizeComposer": "Minimize composer",
+	"fullScreenComposer": "Full screen",
+	"exitFullScreenComposer": "Exit full screen",
 	"closeComposer": "Close composer",
 	"removeAttachment": "Remove attachment",
 	"formatting": "Formatting",

@@ -107,6 +107,8 @@ type MailComposerProps = {
 	activeIdentityPublicId?: string;
 	initialMode?: ComposerMode;
 	onClose?: () => void;
+	/** Stretch to the parent's height, scrolling only the message body. */
+	fillHeight?: boolean;
 };
 
 import { renderEmailFragment } from "@email-editor";
@@ -119,6 +121,7 @@ export default function MailComposer({
 	activeIdentityPublicId,
 	initialMode = "compose",
 	onClose,
+	fillHeight = false,
 }: MailComposerProps) {
 	const dict = useOptionalDictionary();
 
@@ -505,16 +508,24 @@ export default function MailComposer({
 
 	return (
 		<div
-			className="relative"
+			className={
+				fillHeight ? "relative flex min-h-0 flex-1 flex-col" : "relative"
+			}
 			onDragEnter={handleDragEnter}
 			onDragOver={handleDragOver}
 			onDragLeave={handleDragLeave}
 			onDrop={handleDrop}
 		>
-			<Form action={formAction}>
+			<Form
+				action={formAction}
+				className={fillHeight ? "flex min-h-0 flex-1 flex-col" : undefined}
+			>
 				<RichTextEditor
 					editor={editor}
-					className="!overflow-hidden !rounded-none !border-0"
+					className={[
+						"!overflow-hidden !rounded-none !border-0",
+						fillHeight ? "flex min-h-0 flex-1 flex-col" : "",
+					].join(" ")}
 				>
 					<MailComposerHeader
 						mode={mode}
@@ -527,7 +538,10 @@ export default function MailComposer({
 						onIdentityChange={setIdentityPublicId}
 					/>
 
-					<MailComposerBody signatureHtml={signaturePreviewHtml} />
+					<MailComposerBody
+						signatureHtml={signaturePreviewHtml}
+						fillHeight={fillHeight}
+					/>
 
 					<MailComposerFooter
 						editor={editor}
