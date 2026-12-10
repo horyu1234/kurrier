@@ -66,13 +66,17 @@ export default function MailComposerBody({
 					: "min-h-72"
 			}
 		>
+			{/* className lands on Mantine's typography wrapper; the editable area
+			    is its child, so stretch that child (and ProseMirror) to the
+			    wrapper's height and drop Mantine's body colour so it matches
+			    the composer. */}
 			<RichTextEditor.Content
 				className={[
-					"prose max-w-none px-4 pt-4 text-sm leading-5",
+					"prose flex max-w-none flex-col px-4 pt-4 text-sm leading-5",
+					"[&>div]:flex [&>div]:flex-1 [&>div]:flex-col [&>div]:!bg-transparent",
+					"[&_.ProseMirror]:flex-1",
 					signatureHtml ? "min-h-[64px] pb-2" : "min-h-72 pb-4",
-					fillHeight && !signatureHtml
-						? "flex flex-1 flex-col [&_.ProseMirror]:flex-1"
-						: "",
+					fillHeight && !signatureHtml ? "flex-1" : "",
 				].join(" ")}
 			/>
 
