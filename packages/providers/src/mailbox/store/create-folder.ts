@@ -1,6 +1,7 @@
+import { pickMailboxSlug } from "@common";
 import { db, mailboxes, mailboxSync } from "@db";
 import type { MailboxKind } from "@schema";
-import slugify from "@sindresorhus/slugify";
+import { eq } from "drizzle-orm";
 
 type CreateFolderInput = {
 	identityId: string;
@@ -24,6 +25,18 @@ export async function createMailboxFolder(input: CreateFolderInput) {
 
 	try {
 		return await db.transaction(async (tx) => {
+			const taken = await tx
+				.select({ slug: mailboxes.slug })
+				.from(mailboxes)
+				.where(eq(mailboxes.identityId, input.identityId));
+
+			// IMAP folders are identified by path: siblings under different
+			// parents can share a name ("Work/Receipts", "Home/Receipts").
+			const slug = pickMailboxSlug(
+				input.imap ? input.path : input.name,
+				new Set(taken.map((row) => row.slug).filter((s): s is string => !!s)),
+			);
+
 			const [mailbox] = await tx
 				.insert(mailboxes)
 				.values({
@@ -32,7 +45,7 @@ export async function createMailboxFolder(input: CreateFolderInput) {
 					workspaceId: input.workspaceId,
 					parentId: input.parentId?.trim() || null,
 					name: input.name,
-					slug: slugify(input.name.toLowerCase()),
+					slug,
 					kind: input.kind ?? "custom",
 					isDefault: false,
 					metaData: input.imap

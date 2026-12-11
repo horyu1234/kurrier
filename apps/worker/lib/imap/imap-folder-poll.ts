@@ -1,4 +1,5 @@
-import { db, identities, mailboxes } from "@db";
+import { pickMailboxSlug } from "@common";
+import { db, identities, mailboxes, mailboxThreads } from "@db";
 import { eq } from "drizzle-orm";
 import type { ImapFlow } from "imapflow";
 import { MailboxStore } from "@providers";
@@ -134,6 +135,8 @@ export async function pollImapFolders(
 		}
 	}
 
+	await repairBlankSlugs(identityId, local, remotePaths);
+
 	const missing = local
 		.filter((folder) => {
 			const path = (folder.metaData as any)?.imap?.path as string | undefined;
@@ -182,5 +185,59 @@ export async function pollImapFolders(
 		console.info(
 			`[folder-poll:${identityId}] queued backfill for ${createdCount} new folders`,
 		);
+	}
+}
+
+/**
+ * Folders whose name slugify could not transliterate (e.g. Korean) used to be
+ * stored with an empty slug, which makes their sidebar link dead. Give them a
+ * real one; rows that already have a slug are left alone so URLs don't move.
+ */
+async function repairBlankSlugs(
+	identityId: string,
+	local: (typeof mailboxes.$inferSelect)[],
+	remotePaths: Set<string>,
+) {
+	const blank = local.filter((folder) => {
+		const path = (folder.metaData as any)?.imap?.path as string | undefined;
+		return !folder.slug && !!path && remotePaths.has(path);
+	});
+
+	if (!blank.length) return;
+
+	const rows = await db
+		.select({ slug: mailboxes.slug })
+		.from(mailboxes)
+		.where(eq(mailboxes.identityId, identityId));
+
+	const taken = new Set(
+		rows.map((row) => row.slug).filter((slug): slug is string => !!slug),
+	);
+
+	for (const folder of blank) {
+		const path = (folder.metaData as any).imap.path as string;
+		const slug = pickMailboxSlug(path, taken);
+		taken.add(slug);
+
+		try {
+			await db.transaction(async (tx) => {
+				await tx
+					.update(mailboxes)
+					.set({ slug, updatedAt: new Date() })
+					.where(eq(mailboxes.id, folder.id));
+
+				await tx
+					.update(mailboxThreads)
+					.set({ mailboxSlug: slug, updatedAt: new Date() })
+					.where(eq(mailboxThreads.mailboxId, folder.id));
+			});
+
+			console.info(`[folder-poll:${identityId}] set slug ${slug} for ${path}`);
+		} catch (err) {
+			console.error(
+				`[folder-poll:${identityId}] failed to set slug for ${path}`,
+				err,
+			);
+		}
 	}
 }

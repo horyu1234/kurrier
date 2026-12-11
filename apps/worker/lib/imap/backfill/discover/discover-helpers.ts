@@ -1,6 +1,6 @@
 import { db, mailboxes, type IdentityEntity, type MailboxEntity } from "@db";
+import { pickMailboxSlug } from "@common";
 import { and, eq, sql } from "drizzle-orm";
-import slugify from "@sindresorhus/slugify";
 import { MailboxKind } from "@schema";
 
 export type PathIdMap = Map<string, string>;
@@ -29,8 +29,9 @@ export async function ensureParentChain(opts: {
 	parentPath: string;
 	delimiter: string;
 	pathIdMap: PathIdMap;
+	takenSlugs: Set<string>;
 }): Promise<string | null> {
-	const { identity, parentPath, delimiter, pathIdMap } = opts;
+	const { identity, parentPath, delimiter, pathIdMap, takenSlugs } = opts;
 
 	if (!parentPath) return null;
 
@@ -52,7 +53,11 @@ export async function ensureParentChain(opts: {
 		parentPath: pp2,
 		delimiter,
 		pathIdMap,
+		takenSlugs,
 	});
+
+	const slug = pickMailboxSlug(parentPath, takenSlugs);
+	takenSlugs.add(slug);
 
 	const [parentRow] = await db
 		.insert(mailboxes)
@@ -61,7 +66,7 @@ export async function ensureParentChain(opts: {
 			identityId: identity.id,
 			parentId: grandId,
 			name: parentName,
-			slug: slugify(parentPath),
+			slug,
 			workspaceId: identity.workspaceId,
 			kind: "custom",
 			isDefault: false,

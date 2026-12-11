@@ -1,7 +1,14 @@
-import { db, identities, IdentityEntity, mailboxes, mailboxSync } from "@db";
+import { pickMailboxSlug } from "@common";
+import {
+	db,
+	identities,
+	IdentityEntity,
+	mailboxes,
+	mailboxSync,
+	mailboxThreads,
+} from "@db";
 import { eq } from "drizzle-orm";
 import { ImapFlow } from "imapflow";
-import slugify from "@sindresorhus/slugify";
 import {
 	ImapBox,
 	isGmailAccountFromBoxes,
@@ -45,6 +52,11 @@ export const discoverMailboxes = async (
 			.filter(([p]) => !!p) as [string, string][],
 	);
 
+	// Slugs must be unique per identity; track every one we hand out.
+	const takenSlugs = new Set(
+		locals.map((l) => l.slug).filter((slug): slug is string => !!slug),
+	);
+
 	const allBoxes: ImapBox[] = await client.list();
 	const isGmail = isGmailAccountFromBoxes(allBoxes);
 	// const boxes = allBoxes.filter((mbx) => shouldSyncBox(mbx, isGmail));
@@ -71,6 +83,7 @@ export const discoverMailboxes = async (
 			parentPath,
 			delimiter,
 			pathIdMap,
+			takenSlugs,
 		});
 
 		const existingByPath = await findLocalByPath(identity.id, path);
@@ -104,13 +117,17 @@ export const discoverMailboxes = async (
 			},
 		};
 
+		// Keep an existing folder's slug: it is in URLs and thread rows.
+		const slug = existing?.slug || pickMailboxSlug(path, takenSlugs);
+		takenSlugs.add(slug);
+
 		const valuesBase = {
 			ownerId: identity.ownerId,
 			workspaceId,
 			identityId: identity.id,
 			parentId,
 			name,
-			slug: slugify(path.toLowerCase()),
+			slug,
 			kind,
 			isDefault: path === "INBOX",
 			metaData: meta,
@@ -146,11 +163,18 @@ export const discoverMailboxes = async (
 				.set({
 					parentId,
 					name,
-					slug: slugify(path.toLowerCase()),
+					slug,
 					metaData: meta as any,
 					updatedAt: new Date(),
 				} as any)
 				.where(eq(mailboxes.id, existing.id));
+
+			if (slug !== existing.slug) {
+				await db
+					.update(mailboxThreads)
+					.set({ mailboxSlug: slug, updatedAt: new Date() })
+					.where(eq(mailboxThreads.mailboxId, existing.id));
+			}
 
 			if (selectable) {
 				const [maybeSync] = await db
