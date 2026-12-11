@@ -482,7 +482,7 @@ export async function parseAndStoreEmail(
 
 	await upsertMailboxThreadItem(message.id);
 
-	const msgDate = message.createdAt ?? new Date();
+	const msgDate = message.date ?? message.createdAt ?? new Date();
 
 	const [t] = await db
 		.select({

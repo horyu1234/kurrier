@@ -183,7 +183,10 @@ function EmailRenderer({
 	const format = i18n?.format;
 	const params = useParams();
 	const composerRef = useRef<HTMLDivElement>(null);
-	const formatted = Temporal.Instant.from(message.createdAt.toISOString())
+	// The message's own Date header; createdAt is when Kurrier stored it,
+	// which for synced older mail is the sync time.
+	const sentAt = message.date ?? message.createdAt;
+	const formatted = Temporal.Instant.from(sentAt.toISOString())
 		.toZonedDateTimeISO(Temporal.Now.timeZoneId())
 		.toLocaleString(dict?.locale ?? "en", {
 			day: "2-digit",
@@ -248,7 +251,7 @@ function EmailRenderer({
 	}, [opened, message.id]);
 
 	const formattedTime = useMemo(() => {
-		return Temporal.Instant.from(message.createdAt.toISOString())
+		return Temporal.Instant.from(sentAt.toISOString())
 			.toZonedDateTimeISO(Temporal.Now.timeZoneId())
 			.toLocaleString(dict?.locale ?? "en", {
 				day: "numeric",
@@ -257,7 +260,7 @@ function EmailRenderer({
 				hour: "2-digit",
 				minute: "2-digit",
 			});
-	}, [dict?.locale, message.createdAt]);
+	}, [dict?.locale, sentAt]);
 
 	const activeIdentityPublicId = useMemo(() => {
 		const routeIdentityPublicId = String(params.identityPublicId ?? "");
@@ -401,7 +404,7 @@ function EmailRenderer({
 
 					<div className="flex min-w-0 items-center justify-between gap-2 md:shrink-0">
 						<time
-							dateTime={message.createdAt.toISOString()}
+							dateTime={sentAt.toISOString()}
 							className="min-w-0 text-xs text-muted-foreground sm:whitespace-nowrap"
 						>
 							{formatted}
